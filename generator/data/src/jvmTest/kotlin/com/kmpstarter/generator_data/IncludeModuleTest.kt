@@ -87,6 +87,22 @@ class IncludeModuleTest {
     }
 
     @Test
+    fun includeLeavesNoExtractedSourceInProject() = runBlocking {
+        ProjectMode.entries.forEach { mode ->
+            val env = existingProject(mode = mode)
+            env.repo.includeModule(
+                workingDir = env.projectDir.toString(),
+                module = StarterModules.Starter.Ui.Layouts,
+                mode = mode,
+                packageName = "com.example.notes",
+                targetModule = "composeApp",
+            ).getOrThrow()
+
+            assertTrue(Files.notExists(env.projectDir.resolve(".starter/source_code")), "$mode")
+        }
+    }
+
+    @Test
     fun moduleModeCopiesLayoutsAndItsDependencies() = runBlocking {
         val env = existingProject(mode = ProjectMode.MODULE)
         env.repo.includeModule(

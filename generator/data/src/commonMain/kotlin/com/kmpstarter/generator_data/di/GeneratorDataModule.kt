@@ -23,13 +23,15 @@ import com.kmpstarter.generator_data.interfaces.StarterProjectSourceCodeProvider
 import com.kmpstarter.generator_domain.StarterProjectsRepository
 import io.ktor.client.HttpClient
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 
 val generatorDiModule = module {
     single { GithubSourceCodeProvider.defaultHttpClient() }
-    factoryOf(::FileManagerImpl) bind StarterProjectFileManager::class
+    // One instance: the source provider and the repository must see the same files (in memory on web).
+    singleOf(::FileManagerImpl) bind StarterProjectFileManager::class
     factoryOf(::StarterProjectsRepositoryImpl) bind StarterProjectsRepository::class
     single {
         GithubSourceCodeProvider(
