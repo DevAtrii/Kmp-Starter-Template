@@ -27,7 +27,7 @@ class SourceCode(
 interface StarterProjectSourceCodeProvider {
     companion object {
         const val MIN_VERSION = "0.4.9"
-        const val MAX_VERSION = "0.6.1"
+        const val MAX_VERSION = "0.6.2"
     }
 
     suspend fun getSourceCode(version: String? = null): Result<SourceCode>

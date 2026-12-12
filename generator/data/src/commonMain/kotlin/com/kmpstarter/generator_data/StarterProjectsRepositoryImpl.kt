@@ -1644,6 +1644,23 @@ class StarterProjectsRepositoryImpl(
         fileManager.writeFile(path = tomlPath, content = toml.encodeToByteArray()).getOrThrow()
     }
 
+    override suspend fun installedModules(workingDir: String): Result<List<StarterModules>> = runCatching {
+        val settings = fileManager.getFileAs("$workingDir/settings.gradle.kts").getOrThrow()
+        val includedPaths = Regex("""include\(\s*"(:[^"]+)"\s*\)""")
+            .findAll(settings)
+            .map { it.groupValues[1] }
+            .toList()
+        val buildFiles = includedPaths.mapNotNull { path ->
+            val dir = path.trimStart(':').replace(':', '/')
+            fileManager.getFileAs("$workingDir/$dir/build.gradle.kts").getOrNull()
+        }
+        StarterModules.all().filter { module ->
+            val libRef = module.moduleGradleDep(ProjectMode.LIB)
+            module.moduleGradlePath() in includedPaths ||
+                buildFiles.any { content -> Regex("""(?<![\w.])${Regex.escape(libRef)}(?![\w.])""").containsMatchIn(content) }
+        }
+    }
+
     private suspend fun discoverIncludedStarterModules(workingDir: String): List<StarterModules> {
         val settings = fileManager.getFileAs("$workingDir/settings.gradle.kts").getOrThrow()
         return StarterModules.all().filter { module ->

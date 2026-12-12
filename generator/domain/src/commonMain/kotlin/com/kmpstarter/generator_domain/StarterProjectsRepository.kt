@@ -134,4 +134,10 @@ interface StarterProjectsRepository {
         sourceZipPath: String? = null,
         starterVersion: String? = null,
     ): Result<AdoptResult>
+
+    /**
+     * Starter modules already in the project at [workingDir]: modules included in
+     * `settings.gradle.kts`, plus starter libraries referenced from any included module's build file.
+     */
+    suspend fun installedModules(workingDir: String): Result<List<StarterModules>>
 }

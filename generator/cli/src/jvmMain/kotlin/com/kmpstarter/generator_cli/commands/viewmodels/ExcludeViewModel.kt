@@ -48,6 +48,12 @@ class ExcludeViewModel(
         ).getOrThrow()
     }
 
+    /** Starter modules already in the project at [dir]; empty when the project can't be read. */
+    suspend fun installedModules(dir: String): List<StarterModules> {
+        val workingDir = CliPaths.resolve(fileManager.getCurrentDir(), dir)
+        return repository.installedModules(workingDir).getOrDefault(emptyList())
+    }
+
     suspend fun readStarterJson(dir: String): StarterJson? {
         val path = CliPaths.resolve(fileManager.getCurrentDir(), "$dir/$STARTER_JSON_FILE")
         val bytes = fileManager.getFile(path).getOrNull() ?: return null

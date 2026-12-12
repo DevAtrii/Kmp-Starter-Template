@@ -23,7 +23,7 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.choice
 import com.kmpstarter.generator_cli.commands.viewmodels.UpgradeViewModel
-import com.kmpstarter.generator_cli.presentation.CliModuleCatalog
+import com.kmpstarter.generator_domain.ModuleCatalog
 import com.kmpstarter.generator_domain.StarterModules
 import kotlinx.coroutines.runBlocking
 import org.koin.mp.KoinPlatform
@@ -33,7 +33,7 @@ class UpgradeCommand : CliktCommand(name = "upgrade") {
     override fun help(context: Context) =
         "Upgrade starter libraries or module sources to a newer template version"
 
-    private val moduleChoices = CliModuleCatalog.options.associate { it.id to it.module }
+    private val moduleChoices = ModuleCatalog.options.associate { it.id to it.module }
 
     private val dir: String by option("--dir", help = "Target project directory")
         .default(".")
