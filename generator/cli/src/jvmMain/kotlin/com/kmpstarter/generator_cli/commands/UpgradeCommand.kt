@@ -23,6 +23,7 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.choice
 import com.kmpstarter.generator_cli.commands.viewmodels.UpgradeViewModel
+import com.kmpstarter.generator_cli.util.CliReport
 import com.kmpstarter.generator_domain.ModuleCatalog
 import com.kmpstarter.generator_domain.StarterModules
 import kotlinx.coroutines.runBlocking
@@ -67,6 +68,7 @@ class UpgradeCommand : CliktCommand(name = "upgrade") {
                 if (result.skippedBecauseDirty.isNotEmpty()) {
                     echo("  skipped (dirty, pass --yes to overwrite): ${result.skippedBecauseDirty.joinToString()}")
                 }
+                CliReport.warnings({ echo(it) }, result.warnings)
             }.onFailure { error ->
                 throw CliktError(error.message ?: "Failed to upgrade starter.")
             }

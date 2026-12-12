@@ -53,6 +53,31 @@ object ModuleMarkers {
     /** The module that owns the whole file (`// starter:module <id> file`), or null. */
     fun fileOwner(content: String): String? = markers(content).firstOrNull { it.kind == Kind.FILE }?.id
 
+    /** The code inside one `begin`/`end` pair, without marker lines, common indent removed. */
+    data class Block(val id: String, val code: String)
+
+    /** Every `begin`/`end` block of the file, outer blocks first. */
+    fun blocks(content: String): List<Block> {
+        val lines = content.lines()
+        val open = ArrayDeque<Pair<String, Int>>()
+        val found = mutableListOf<Pair<Int, Block>>()
+        lines.forEachIndexed { index, line ->
+            val match = MARKER_LINE.matchEntire(line) ?: return@forEachIndexed
+            when (match.groupValues[2]) {
+                "begin" -> open.addLast(match.groupValues[1] to index)
+                "end" -> {
+                    val (id, start) = open.removeLastOrNull() ?: return@forEachIndexed
+                    val code = lines.subList(start + 1, index)
+                        .filter { MARKER_LINE.matchEntire(it) == null }
+                        .joinToString("\n")
+                        .trimIndent()
+                    found += start to Block(id = id, code = code)
+                }
+            }
+        }
+        return found.sortedBy { it.first }.map { it.second }
+    }
+
     /** Every module id the file's markers mention. */
     fun ids(content: String): Set<String> = markers(content).mapTo(linkedSetOf()) { it.id }
 

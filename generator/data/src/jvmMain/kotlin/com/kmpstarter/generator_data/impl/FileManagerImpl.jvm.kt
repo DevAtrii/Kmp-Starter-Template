@@ -19,6 +19,7 @@ import com.kmpstarter.generator_data.interfaces.FilePath
 import com.kmpstarter.generator_data.interfaces.FolderPath
 import com.kmpstarter.generator_data.interfaces.Path
 import com.kmpstarter.generator_data.interfaces.StarterProjectFileManager
+import com.kmpstarter.generator_data.impl.zip.StoreZip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -155,6 +156,10 @@ actual class FileManagerImpl : StarterProjectFileManager {
             val outputPath = Paths.get(output)
             Files.createDirectories(outputPath)
 
+            // java.util.zip can't read Unix permissions; take them from the central directory.
+            val executables = runCatching { StoreZip.executableEntries(Files.readAllBytes(Paths.get(path))) }
+                .getOrDefault(emptySet())
+
             ZipFile(path).use { zip ->
                 zip.entries().asSequence().forEach { entry ->
                     val target = outputPath.resolve(entry.name).normalize()
@@ -174,6 +179,9 @@ actual class FileManagerImpl : StarterProjectFileManager {
                                 target,
                                 StandardCopyOption.REPLACE_EXISTING,
                             )
+                        }
+                        if (entry.name.replace('\\', '/') in executables) {
+                            target.toFile().setExecutable(true, false)
                         }
                     }
                 }
@@ -205,7 +213,8 @@ actual class FileManagerImpl : StarterProjectFileManager {
                 }
             }
 
-            output.toByteArray()
+            // java.util.zip writes no Unix permissions, so gradlew would lose its executable bit.
+            StoreZip.withUnixModes(output.toByteArray())
         }
     }
 

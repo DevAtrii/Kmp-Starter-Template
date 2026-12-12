@@ -18,12 +18,13 @@ package com.kmpstarter.generator_cli.commands.viewmodels
 import androidx.lifecycle.ViewModel
 import com.kmpstarter.generator_cli.util.CliPaths
 import com.kmpstarter.generator_data.interfaces.StarterProjectFileManager
+import com.kmpstarter.generator_domain.IncludeResult
 import com.kmpstarter.generator_domain.ProjectMode
 import com.kmpstarter.generator_domain.StarterJson
+import com.kmpstarter.generator_domain.StarterJsonFormat
 import com.kmpstarter.generator_domain.StarterModules
 import com.kmpstarter.generator_domain.StarterProjectsRepository
 import com.kmpstarter.generator_domain.StarterProjectsRepository.Companion.STARTER_JSON_FILE
-import kotlinx.serialization.json.Json
 
 class IncludeViewModel(
     private val repository: StarterProjectsRepository,
@@ -35,9 +36,9 @@ class IncludeViewModel(
         module: StarterModules,
         mode: ProjectMode?,
         packageName: String?,
-        targetModule: String,
+        targetModule: String?,
         sourceZipPath: String? = null,
-    ): Result<Unit> = runCatching {
+    ): Result<IncludeResult> = runCatching {
         val workingDir = CliPaths.resolve(fileManager.getCurrentDir(), dir)
         val resolvedMode = mode ?: readStarterJson(workingDir)?.mode
             ?: error("Project mode is required. Pass --mode or create starter.json with init.")
@@ -63,6 +64,6 @@ class IncludeViewModel(
     suspend fun readStarterJson(dir: String): StarterJson? {
         val path = CliPaths.resolve(fileManager.getCurrentDir(), "$dir/$STARTER_JSON_FILE")
         val bytes = fileManager.getFile(path).getOrNull() ?: return null
-        return Json.decodeFromString<StarterJson>(bytes.decodeToString())
+        return StarterJsonFormat.decode(bytes.decodeToString())
     }
 }

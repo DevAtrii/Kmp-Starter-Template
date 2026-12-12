@@ -52,6 +52,9 @@ internal object StoreZip {
     /** Regular file, `rwxr-xr-x` (octal 0100755). */
     private const val MODE_EXECUTABLE = 0x81ED
 
+    /** Directory, `rwxr-xr-x` (octal 040755). */
+    private const val MODE_DIRECTORY = 0x41ED
+
     private const val MAX_ENTRIES = 0xFFFF
 
     /**
@@ -177,6 +180,64 @@ internal object StoreZip {
             cursor += CENTRAL_HEADER_SIZE + nameLen + extraLen + commentLen
         }
         return result
+    }
+
+    /**
+     * Returns [bytes] with Unix permissions written into every central directory entry
+     * (`gradlew` and `*.sh` executable, everything else `rw-r--r--`), for zips made by tools that
+     * can't set them, like `java.util.zip`. Any compression method is fine; sizes don't change.
+     */
+    fun withUnixModes(bytes: ByteArray): ByteArray {
+        val out = bytes.copyOf()
+        forEachCentralEntry(out) { cursor, name ->
+            val mode = if (name.endsWith("/")) MODE_DIRECTORY else modeOf(name)
+            out[cursor + 5] = 3 // version made by: host byte 3 = Unix
+            putInt32(out, cursor + 38, mode shl 16)
+        }
+        return out
+    }
+
+    /**
+     * Paths of the entries that should be executable after extraction: marked executable in
+     * their Unix permissions, or `gradlew` / `*.sh` when the zip carries no Unix permissions.
+     */
+    fun executableEntries(bytes: ByteArray): Set<String> {
+        val result = linkedSetOf<String>()
+        forEachCentralEntry(bytes) { cursor, name ->
+            if (name.endsWith("/")) return@forEachCentralEntry
+            val unixHost = (bytes[cursor + 5].toInt() and 0xFF) == 3
+            val mode = u32(bytes, cursor + 38) ushr 16
+            val executable = if (unixHost && mode != 0) mode and 0b001_001_001 != 0 else modeOf(name) == MODE_EXECUTABLE
+            if (executable) result += name
+        }
+        return result
+    }
+
+    private inline fun forEachCentralEntry(bytes: ByteArray, action: (cursor: Int, name: String) -> Unit) {
+        val eocd = findEocd(bytes)
+        val entryCount = u16(bytes, eocd + 10)
+        val centralOffset = u32(bytes, eocd + 16)
+        require(entryCount != MAX_ENTRIES && centralOffset != -1) { "ZIP64 archives are not supported" }
+        var cursor = centralOffset
+        repeat(entryCount) {
+            require(cursor >= 0 && cursor + CENTRAL_HEADER_SIZE <= bytes.size && u32(bytes, cursor) == CENTRAL_HEADER_SIGNATURE) {
+                "Invalid ZIP central directory"
+            }
+            val nameLen = u16(bytes, cursor + 28)
+            val extraLen = u16(bytes, cursor + 30)
+            val commentLen = u16(bytes, cursor + 32)
+            val name = bytes.decodeToString(cursor + CENTRAL_HEADER_SIZE, cursor + CENTRAL_HEADER_SIZE + nameLen)
+                .replace('\\', '/')
+            action(cursor, name)
+            cursor += CENTRAL_HEADER_SIZE + nameLen + extraLen + commentLen
+        }
+    }
+
+    private fun putInt32(bytes: ByteArray, offset: Int, value: Int) {
+        bytes[offset] = value.toByte()
+        bytes[offset + 1] = (value ushr 8).toByte()
+        bytes[offset + 2] = (value ushr 16).toByte()
+        bytes[offset + 3] = (value ushr 24).toByte()
     }
 
     /**

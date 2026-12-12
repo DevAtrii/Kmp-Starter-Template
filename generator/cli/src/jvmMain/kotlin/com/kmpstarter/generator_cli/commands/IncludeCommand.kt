@@ -24,6 +24,7 @@ import com.github.ajalt.clikt.parameters.types.choice
 import com.kmpstarter.generator_cli.commands.viewmodels.IncludeViewModel
 import com.kmpstarter.generator_domain.ModuleCatalog
 import com.kmpstarter.generator_cli.prompts.InteractivePrompts
+import com.kmpstarter.generator_cli.util.CliReport
 import com.kmpstarter.generator_domain.ProjectMode
 import com.kmpstarter.generator_domain.StarterModules
 import kotlinx.coroutines.runBlocking
@@ -48,8 +49,10 @@ class IncludeCommand : CliktCommand(name = "include") {
 
     private val pkg: String? by option("--package", help = "Application package name")
 
-    private val target: String by option("--target", help = "Gradle module to add the dependency to")
-        .default("composeApp")
+    private val target: String? by option(
+        "--target",
+        help = "Gradle module to add the dependency to (default: from starter.json, else composeApp or shared)",
+    )
 
     private val zipOption: String? by option("--zip", help = "Path to a local starter source zip")
 
@@ -82,9 +85,16 @@ class IncludeCommand : CliktCommand(name = "include") {
             packageName = pkg,
             targetModule = target,
             sourceZipPath = zipOption,
-        ).onSuccess {
+        ).onSuccess { result ->
             val moduleId = module.mavenArtifactId()
-            echo("Included module '$moduleId' into '$dir' (mode=$resolvedMode, target=$target)")
+            if (result.added.isEmpty()) {
+                echo("'$moduleId' is already in '$dir'; dependencies checked (target=${result.targetModule}).")
+            } else {
+                echo("Included '$moduleId' into '$dir' (mode=$resolvedMode, target=${result.targetModule})")
+                echo("  added: ${result.added.joinToString()}")
+            }
+            CliReport.warnings({ echo(it) }, result.warnings)
+            CliReport.wiring({ echo(it) }, result.wiring)
         }.onFailure { error ->
             throw CliktError(error.message ?: "Failed to include module.")
         }

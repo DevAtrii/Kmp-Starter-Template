@@ -1,6 +1,8 @@
 package com.kmpstarter.generator_web.presentation
 
 import com.kmpstarter.generator_domain.AdoptResult
+import com.kmpstarter.generator_domain.ExcludeResult
+import com.kmpstarter.generator_domain.IncludeResult
 import com.kmpstarter.generator_domain.GenerateProgress
 import com.kmpstarter.generator_domain.ProjectMode
 import com.kmpstarter.generator_domain.ProjectZip
@@ -30,12 +32,12 @@ class DemoStarterProjectsRepository(private val stepMillis: Long = 250) : Starte
 
     override suspend fun includeModule(
         workingDir: String, module: StarterModules, mode: ProjectMode, packageName: String?,
-        targetModule: String, sourceZipPath: String?,
-    ): Result<Unit> = unsupported()
+        targetModule: String?, sourceZipPath: String?,
+    ): Result<IncludeResult> = unsupported()
 
     override suspend fun excludeModule(
-        workingDir: String, module: StarterModules, mode: ProjectMode, targetModule: String,
-    ): Result<Unit> = unsupported()
+        workingDir: String, module: StarterModules, mode: ProjectMode, targetModule: String?,
+    ): Result<ExcludeResult> = unsupported()
 
     override suspend fun upgrade(
         workingDir: String, modules: List<StarterModules>?, targetVersion: String?, force: Boolean,
@@ -48,6 +50,8 @@ class DemoStarterProjectsRepository(private val stepMillis: Long = 250) : Starte
     ): Result<AdoptResult> = unsupported()
 
     override suspend fun installedModules(workingDir: String): Result<List<StarterModules>> = unsupported()
+
+    override suspend fun detectPackageName(workingDir: String): String? = null
 
     private fun <T> unsupported(): Result<T> =
         Result.failure(UnsupportedOperationException("The web generator only creates new projects."))
