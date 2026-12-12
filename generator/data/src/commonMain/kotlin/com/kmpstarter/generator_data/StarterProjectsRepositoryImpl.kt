@@ -1819,7 +1819,8 @@ class StarterProjectsRepositoryImpl(
                 gradleFilePaths = gradleFiles,
             ).getOrThrow()
         }
-        return warnings + pluginVersionWarnings(workingDir, sourceToml, pluginAliases)
+        // Version advice only matters when modules were just added, not on every rerun.
+        return if (copied.isEmpty()) warnings else warnings + pluginVersionWarnings(workingDir, sourceToml, pluginAliases)
     }
 
     /**
