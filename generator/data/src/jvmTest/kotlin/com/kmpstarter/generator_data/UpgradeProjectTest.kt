@@ -90,6 +90,25 @@ class UpgradeProjectTest {
         assertTrue("DummyEdited" !in dummy.readText())
     }
 
+    @Test
+    fun moduleModeUpgradeLeavesNoExtractedSourceInProject() = runBlocking {
+        val env = existingProject(mode = ProjectMode.MODULE)
+        env.repo.includeModule(
+            workingDir = env.projectDir.toString(),
+            module = StarterModules.Starter.Ui.Layouts,
+            mode = ProjectMode.MODULE,
+            targetModule = "composeApp",
+        ).getOrThrow()
+        val result = env.repo.upgrade(
+            workingDir = env.projectDir.toString(),
+            targetVersion = "0.7.0",
+            force = true,
+        ).getOrThrow()
+
+        assertEquals(listOf(":starter:ui:layouts"), result.upgraded.filter { it == ":starter:ui:layouts" })
+        assertTrue(Files.notExists(env.projectDir.resolve(".starter/source_code")))
+    }
+
     private suspend fun existingProject(mode: ProjectMode): ExistingProject {
         val root = Files.createTempDirectory("starter-upgrade")
         val template = root.resolve("template")

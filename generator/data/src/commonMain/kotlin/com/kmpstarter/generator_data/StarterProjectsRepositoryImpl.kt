@@ -66,13 +66,17 @@ class StarterProjectsRepositoryImpl(
                 val sourceCode = resolveSourceCode(version = null, sourceZipPath = sourceZipPath)
 
                 onProgress.onStep(GenerateStep.EXTRACTING_SOURCE_CODE)
-                val zipPath =
-                    "${currentWorkingDir}/$STARTER_FOLDER/source_code/${sourceCode.version}/code.zip"
+                // Keep the source zip outside the work dir: everything in it is packed into the output.
+                val zipPath = "$currentWorkingDir.source.zip"
                 fileManager.writeFile(
                     path = zipPath,
                     content = sourceCode.content,
                 ).getOrThrow()
-                fileManager.extractZip(path = zipPath, output = currentWorkingDir).getOrThrow()
+                try {
+                    fileManager.extractZip(path = zipPath, output = currentWorkingDir).getOrThrow()
+                } finally {
+                    fileManager.delete(path = zipPath)
+                }
 
                 onProgress.onStep(GenerateStep.REMOVING_TOOLING)
                 removeToolingSourceCode(project = project).getOrThrow()
@@ -1003,8 +1007,20 @@ class StarterProjectsRepositoryImpl(
         val zipPath = "${workingDir}/$STARTER_FOLDER/source_code/$version/code.zip"
         val sourceCodePath = "${workingDir}/$STARTER_FOLDER/source_code/$version/code"
         fileManager.writeFile(path = zipPath, content = zipBytes).getOrThrow()
-        fileManager.extractZip(path = zipPath, output = sourceCodePath).getOrThrow()
+        try {
+            fileManager.extractZip(path = zipPath, output = sourceCodePath).getOrThrow()
+        } finally {
+            fileManager.delete(path = zipPath)
+        }
         return sourceCodePath
+    }
+
+    /**
+     * [extractSourceCodeTo] writes into the user's project, where `.starter` may not be gitignored.
+     * Remove those trees once the command is done.
+     */
+    private suspend fun deleteExtractedSourceCode(workingDir: String) {
+        fileManager.delete(path = "$workingDir/$STARTER_FOLDER/source_code")
     }
 
     private suspend fun copyDirectory(from: String, to: String): Result<Unit> = runCatching {
@@ -1355,7 +1371,7 @@ class StarterProjectsRepositoryImpl(
             targetModule = resolvedTarget,
             dependency = "implementation(${module.moduleGradleDep(ProjectMode.MODULE)})",
         )
-    }
+    }.also { deleteExtractedSourceCode(workingDir) }
 
     override suspend fun excludeModule(
         workingDir: String,
@@ -1443,7 +1459,7 @@ class StarterProjectsRepositoryImpl(
             upgraded = upgraded,
             skippedBecauseDirty = skipped,
         )
-    }
+    }.also { deleteExtractedSourceCode(workingDir) }
 
     override suspend fun adoptExistingProject(
         workingDir: String,

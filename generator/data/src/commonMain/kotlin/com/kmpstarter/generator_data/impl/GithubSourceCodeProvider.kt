@@ -42,7 +42,7 @@ import kotlinx.serialization.json.Json
  * (and this provider logs a yellow warning as a fallback).
  *
  * GitHub zipballs nest content under a single root folder (`repo.zip/repo-sha/...`).
- * This provider normalizes that to root entries (`repo.zip/...`) via [StarterProjectFileManager].
+ * This provider normalizes that to root entries (`repo.zip/...`) via [ZipRootNormalizer].
  */
 class GithubSourceCodeProvider(
     private val fileManager: StarterProjectFileManager,
@@ -63,7 +63,7 @@ class GithubSourceCodeProvider(
         }
 
         val zipBytes = downloadZip(selected.second.zipballUrl)
-        val normalizedZip = normalizeZipRoot(version = selected.first.toString(), zipBytes = zipBytes)
+        val normalizedZip = ZipRootNormalizer(fileManager).normalize(zipBytes).content
 
         SourceCode(
             version = selected.first.toString(),
@@ -158,37 +158,6 @@ class GithubSourceCodeProvider(
             error("GitHub zipball download failed: HTTP ${response.status.value}")
         }
         return response.bodyAsBytes()
-    }
-
-    /**
-     * GitHub zipballs look like `zip/Repo-sha/...`. Re-zip so entries are at the zip root.
-     */
-    private suspend fun normalizeZipRoot(version: String, zipBytes: ByteArray): ByteArray {
-        val workDir = "${fileManager.getCurrentDir()}/.starter/github_source/$version"
-        val zipPath = "$workDir/source.zip"
-        val extractDir = "$workDir/extracted"
-
-        try {
-            fileManager.delete(workDir)
-            fileManager.writeFile(path = zipPath, content = zipBytes).getOrThrow()
-            fileManager.extractZip(path = zipPath, output = extractDir).getOrThrow()
-
-            val contentRoot = resolveContentRoot(extractDir)
-            return fileManager.createZip(path = contentRoot).getOrThrow()
-        } finally {
-            fileManager.delete(workDir)
-        }
-    }
-
-    private suspend fun resolveContentRoot(extractDir: String): String {
-        val normalizedExtract = extractDir.trimEnd('/')
-        val topLevelDirs = fileManager.getDirectoriesRecursively(extractDir)
-            .filter { dir ->
-                val relative = dir.removePrefix(normalizedExtract).trimStart('/')
-                relative.isNotEmpty() && !relative.contains('/')
-            }
-
-        return if (topLevelDirs.size == 1) topLevelDirs.single() else extractDir
     }
 
     private fun logYellow(message: String) {
