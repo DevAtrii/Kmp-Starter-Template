@@ -25,6 +25,13 @@ icon: lucide/rocket
     here
     </a>
 
+## Using the web generator
+
+The quickest start: pick your options in the browser and download the project. No install needed.
+
+[Open the web generator](https://starter.atherio.dev/generator/){ .md-button .md-button--primary target="_blank" rel="noopener" }
+[How it works](web-generator.md){ .md-button }
+
 ## Using the CLI
 
 Start a project with the **KMP Starter CLI** ([`@devatrii/starter`](https://www.npmjs.com/package/@devatrii/starter)).
@@ -43,7 +50,7 @@ This installs the `starter` and `kmp-starter` commands.
 
 ### Create a new project
 
-Run interactively (prompts for app name, package, feature, modules, etc.):
+Run interactively. It asks for the app name, package, feature and mode, then shows every module with a description: move with the arrow keys, toggle with Space, filter with `/`, confirm with Enter. Modules your picks need are added for you, and a summary is shown before anything is generated.
 
 ```bash
 starter create
@@ -64,15 +71,23 @@ This generates a zip (and extracts it by default). Open the project in Android S
 ### Other commands
 
 ```bash
-# Create starter.json in an existing project
+# Add the starter to an existing project (writes starter.json, adds the required modules)
 starter init
 
-# Include a starter module into an existing project
-starter include --module purchases
+# Add a starter module, with the modules it needs
+starter include --module feature-purchases-presentation
+
+# Remove a starter module
+starter exclude --module feature-purchases-presentation
+
+# Update starter modules to a newer template version
+starter upgrade
 
 # Print CLI version
 starter -v
 ```
+
+Run `include` or `exclude` without `--module` to pick from a list. Module ids are the Maven artifact names, such as `feature-analytics-data` or `feature-database`; see [Modules](modules.md).
 
 ---
 
@@ -89,9 +104,16 @@ From your project root:
 starter init
 
 # Add a module (wires catalog + dependency)
-starter include --module purchases
-# or: starter include --module analytics-data
+starter include --module feature-purchases-presentation
+# or: starter include --module feature-analytics-data
 ```
+
+What the commands do in an existing project:
+
+- **`init`** detects your app module (`composeApp` or `shared`) and your package, adds the required starter modules, and saves both in `starter.json`. In module mode it also adds the template's `build-logic/` (its Gradle convention plugins) and the version catalog entries the modules use. It asks before replacing an existing `starter.json` (`--force` skips the question). Projects with a Groovy `settings.gradle` aren't supported yet.
+- **`include`** adds the module and every module it needs, to the app module from `starter.json` (or `--target`). It then prints the code the template uses to wire the module into the app (Koin modules, init calls), for you to paste. It never edits your own code.
+- **`exclude`** refuses required modules and modules another installed module still needs, and lists them. Otherwise it removes the module's dependencies from every build file and its sources (module mode, or a local module like `feature-database`). Code between `// starter:module <id> begin` and `end` markers is removed too; check your own code for other uses.
+- **`upgrade`** replaces the copied module sources with the new version, but skips modules you edited (pass `--yes` to overwrite them). In library mode it bumps `starter` in `libs.versions.toml`.
 
 ### Option B — Manual
 
@@ -148,8 +170,8 @@ implementation(libs.starter.feature.purchases.presentation)
 
 On the next page, learn about all modules.
 
-!!! note "Web wizard"
-    A **web wizard** for generating projects in the browser is also planned. Until then, use the CLI.
+!!! tip "Web generator"
+    Prefer the browser? The [web generator](web-generator.md) creates the same projects as `starter create`.
 
 ## Support My Project ☕️
 
