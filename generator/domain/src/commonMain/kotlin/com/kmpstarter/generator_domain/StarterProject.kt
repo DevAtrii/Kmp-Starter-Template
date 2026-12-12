@@ -17,6 +17,9 @@ package com.kmpstarter.generator_domain
 
 import com.kmpstarter.generator_domain.StarterModules.Starter.Native
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 enum class ProjectMode {
     MODULE,
@@ -67,7 +70,7 @@ interface BaseModule {
     fun dependencies(): List<StarterModules>
 
     fun moduleGradleDep(mode: ProjectMode): String {
-        val segments = this::class.qualifiedName!!
+        val segments = qualifiedModuleName()
             .replace("com.kmpstarter.generator_domain.StarterModules.", "")
             .split('.')
 
@@ -92,8 +95,7 @@ interface BaseModule {
     }
 
     fun moduleFilePath(): String {
-        val clazz = this::class
-        val path = clazz.qualifiedName!!
+        val path = qualifiedModuleName()
             .replace("com.kmpstarter.generator_domain.StarterModules.", "")
             .replace(".", "/")
             .lowercase()
@@ -101,8 +103,7 @@ interface BaseModule {
     }
 
     fun moduleGradlePath(): String {
-        val clazz = this::class
-        val path = clazz.qualifiedName!!
+        val path = qualifiedModuleName()
             .replace("com.kmpstarter.generator_domain.StarterModules.", "")
             .replace(".", ":")
             .lowercase()
@@ -119,10 +120,24 @@ interface BaseModule {
     }
 }
 
+/**
+ * Fully qualified class name of the module, e.g.
+ * `com.kmpstarter.generator_domain.StarterModules.Starter.Core`.
+ *
+ * Read from the module's serial name (which defaults to the qualified class name)
+ * because `KClass.qualifiedName` is not supported on Kotlin/JS.
+ */
+internal fun BaseModule.qualifiedModuleName(): String =
+    Json.encodeToJsonElement(StarterModules.serializer(), this as StarterModules)
+        .jsonObject
+        .getValue("type")
+        .jsonPrimitive
+        .content
+
 fun main() {
     val module = StarterModules.Starter.Core
     println("\n\n=====MODULE=====")
-    println(module::class.qualifiedName)
+    println(module.qualifiedModuleName())
     println(module.moduleGradleDep(ProjectMode.LIB))
     println(module.moduleFilePath())
     println(module.moduleGradlePath())
@@ -137,7 +152,7 @@ class ModuleOnlyException(
 sealed class StarterModules : BaseModule {
 
     companion object {
-        fun all() = listOf(
+        fun all(): List<StarterModules> = listOf(
             /** Features **/
 
             // Analytics
@@ -194,7 +209,7 @@ sealed class StarterModules : BaseModule {
             Starter.Utils,
         )
 
-        fun required() = listOf(
+        fun required(): List<StarterModules> = listOf(
             Starter.Core,
             Starter.Utils,
             Native.Bindings,
@@ -262,6 +277,7 @@ sealed class StarterModules : BaseModule {
                 }
             }
 
+            @Serializable
             data object Domain : Analytics() {
                 override val packageName: String = "com.kmpstarter.feature_analytics_domain"
 
@@ -276,6 +292,7 @@ sealed class StarterModules : BaseModule {
 
         @Serializable
         sealed class Core : Features() {
+            @Serializable
             data object Data : Core() {
                 override val packageName: String = "com.kmpstarter.feature_core_data"
 
@@ -287,6 +304,7 @@ sealed class StarterModules : BaseModule {
                 )
             }
 
+            @Serializable
             data object Domain : Core() {
                 override val packageName: String = "com.kmpstarter.feature_core_domain"
 
@@ -295,6 +313,7 @@ sealed class StarterModules : BaseModule {
                 override fun dependencies(): List<StarterModules> = listOf()
             }
 
+            @Serializable
             data object Presentation : Core() {
                 override val packageName: String = "com.kmpstarter.feature_core_presentation"
 
@@ -319,6 +338,7 @@ sealed class StarterModules : BaseModule {
             override fun dependencies(): List<StarterModules> = listOf()
         }
 
+        @Serializable
         data object Locale : Features() {
             override val packageName: String = "com.kmpstarter.feature_locale"
 
@@ -344,6 +364,7 @@ sealed class StarterModules : BaseModule {
 
         @Serializable
         sealed class Notifications : Features() {
+            @Serializable
             data object Core : Notifications() {
                 override val packageName: String = "com.kmpstarter.feature_notifications_core"
 
@@ -357,6 +378,7 @@ sealed class StarterModules : BaseModule {
                 )
             }
 
+            @Serializable
             data object Local : Notifications() {
                 override val packageName: String = "com.kmpstarter.feature_notifications_local"
 
@@ -370,6 +392,7 @@ sealed class StarterModules : BaseModule {
                 )
             }
 
+            @Serializable
             data object Push : Notifications() {
                 override val packageName: String = "com.kmpstarter.feature_notifications_push"
 
@@ -386,6 +409,7 @@ sealed class StarterModules : BaseModule {
 
         @Serializable
         sealed class Purchases : Features() {
+            @Serializable
             data object Data : Purchases() {
                 override val packageName: String = "com.kmpstarter.feature_purchases_data"
 
@@ -399,6 +423,7 @@ sealed class StarterModules : BaseModule {
                 )
             }
 
+            @Serializable
             data object Domain : Purchases() {
                 override val packageName: String = "com.kmpstarter.feature_purchases_domain"
 
@@ -411,6 +436,7 @@ sealed class StarterModules : BaseModule {
                 )
             }
 
+            @Serializable
             data object Presentation : Purchases() {
                 override val packageName: String = "com.kmpstarter.feature_purchases_presentation"
 
@@ -427,6 +453,7 @@ sealed class StarterModules : BaseModule {
 
         @Serializable
         sealed class RemoteConfig : Features() {
+            @Serializable
             data object Data : RemoteConfig() {
                 override val packageName: String = "com.kmpstarter.feature_remote_config_data"
 
@@ -458,6 +485,7 @@ sealed class StarterModules : BaseModule {
                 }
             }
 
+            @Serializable
             data object Domain : RemoteConfig() {
                 override val packageName: String = "com.kmpstarter.feature_remote_config_domain"
 
@@ -488,6 +516,7 @@ sealed class StarterModules : BaseModule {
                 }
             }
 
+            @Serializable
             data object Presentation : RemoteConfig() {
                 override val packageName: String =
                     "com.kmpstarter.feature_remote_config_presentation"
@@ -552,6 +581,7 @@ sealed class StarterModules : BaseModule {
             )
         }
 
+        @Serializable
         sealed class Native : Starter() {
             @Serializable
             data object Bindings : Native() {
