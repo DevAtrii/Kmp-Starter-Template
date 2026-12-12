@@ -22,7 +22,7 @@ OUT_DIR="${2:?usage: bundle-generator-source.sh <owner/repo> <out-dir>}"
 PROVIDER="generator/data/src/commonMain/kotlin/com/kmpstarter/generator_data/interfaces/StarterProjectSourceCodeProvider.kt"
 
 # Paths removed from the source root: docs/generator tooling that generated projects never need.
-STRIP_PATHS=(docs generator site .git zensical.toml mkdocs.yml .agents .cursor .run temp.txt kotlin-js-store)
+STRIP_PATHS=(docs generator site .git zensical.toml mkdocs.yml AGENTS.md CLAUDE.md .agents .cursor .run temp.txt kotlin-js-store)
 
 read_const() {
   sed -n "s/.*const val $1 *= *\"\([^\"]*\)\".*/\1/p" "$PROVIDER" | head -n 1

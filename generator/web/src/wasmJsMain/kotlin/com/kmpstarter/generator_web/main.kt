@@ -19,11 +19,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.kmpstarter.generator_data.di.generatorWebDiModule
 import com.kmpstarter.generator_domain.StarterProjectsRepository
 import com.kmpstarter.generator_web.presentation.DemoStarterProjectsRepository
 import com.kmpstarter.generator_web.presentation.GeneratorViewModel
 import com.kmpstarter.generator_web.ui.GeneratorApp
 import kotlinx.browser.document
+import org.koin.dsl.koinApplication
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -37,6 +39,12 @@ fun main() {
     }
 }
 
-private fun createRepository(demo: Boolean): StarterProjectsRepository =
-    // The in-browser repository (bundled source + in-memory files) is wired in once the web data layer lands.
-    DemoStarterProjectsRepository()
+/**
+ * The real generator runs fully in the browser: starter source from `source/manifest.json` next to
+ * the page, files in memory. `?demo` swaps in a repository that only walks the steps, for UI work
+ * without a bundled source zip.
+ */
+private fun createRepository(demo: Boolean): StarterProjectsRepository {
+    if (demo) return DemoStarterProjectsRepository()
+    return koinApplication { modules(generatorWebDiModule()) }.koin.get()
+}

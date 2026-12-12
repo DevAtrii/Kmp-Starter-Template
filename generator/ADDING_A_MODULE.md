@@ -82,10 +82,11 @@ Tests and the compiler catch most missed steps. Run them before you open a pull 
   `node generator/cli/npm-package/bin/starter.js create --zip <zip of this repo>` (`git archive HEAD`).
   Pick only the new module, and build the result in both Library and Module mode.
 - CLI on an existing project: `starter include --module <id>`, then `starter exclude --module <id>`.
-- Web: run `generator-web` from `.claude/launch.json` (or
-  `./gradlew :generator:web:wasmJsBrowserDevelopmentRun`) and open `http://localhost:8080/?demo`.
-  Find the card under its group, select it, check the auto-added badges for its dependencies, and
-  check that it appears on the Review step.
+- Web: commit the template change, run `./gradlew :generator:web:bundleLocalSource` (it bundles
+  `git archive HEAD` the way the docs workflow bundles a release), then
+  `./gradlew :generator:web:wasmJsBrowserDevelopmentRun` and open `http://localhost:8080/`.
+  Find the card under its group, select it, check the auto-added badges for its dependencies and
+  the Review step, then generate and build the downloaded zip. `?demo` skips real generation.
 
 ## Release order
 

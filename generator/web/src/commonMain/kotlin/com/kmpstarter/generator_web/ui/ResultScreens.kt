@@ -174,9 +174,12 @@ fun ReadyScreen(
         }
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionLabel("Next steps")
-            NextStep(1, "Unzip it and open the folder in Android Studio or IntelliJ IDEA.")
-            NextStep(2, "Build the Android app:")
-            CodeBlock(text = "cd $folder\n./gradlew :androidApp:assembleDebug", onCopy = onCopy)
+            NextStep(1, "Unzip it into its own folder (the zip has no top folder) and build the Android app:")
+            CodeBlock(
+                text = "unzip ${ready.fileName} -d $folder\ncd $folder\n./gradlew :androidApp:assembleDebug",
+                onCopy = onCopy,
+            )
+            NextStep(2, "Open the folder in Android Studio or IntelliJ IDEA.")
             NextStep(3, "For iOS, open iosApp/iosApp.xcodeproj in Xcode and run it.")
             NextStep(4, "Add API keys (RevenueCat, Mixpanel, Firebase) as the docs describe.")
         }
