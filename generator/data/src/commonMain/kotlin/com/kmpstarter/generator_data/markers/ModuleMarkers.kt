@@ -176,7 +176,9 @@ object ModuleMarkers {
             if (removedPackages.any { path == it || path.startsWith("$it.") }) return@filter false
             if (line.contains(".*")) return@filter true
             val name = import.groupValues[2].ifEmpty { path.substringAfterLast('.') }
-            name in IMPLICIT_IMPORTS || Regex("""(?<![\w$])${Regex.escape(name)}(?![\w$])""").containsMatchIn(code)
+            // `x.name` can be an imported extension; `Outer.Name` is a nested type, not the import.
+            val before = if (name.first().isUpperCase()) """(?<![\w$.])""" else """(?<![\w$])"""
+            name in IMPLICIT_IMPORTS || Regex("""$before${Regex.escape(name)}(?![\w$])""").containsMatchIn(code)
         }.joinToString(newline)
     }
 }

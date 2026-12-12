@@ -2,6 +2,7 @@ package com.kmpstarter.generator_data.markers
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -110,6 +111,48 @@ class ModuleMarkersTest {
         assertTrue(problems.any { "'c begin' is never closed" in it }, problems.toString())
         assertTrue(problems.any { "malformed" in it }, problems.toString())
         assertFailsWith<IllegalArgumentException> { ModuleMarkers.strip(bad, keep = emptySet()) }
+    }
+
+    @Test
+    fun aQualifiedNestedTypeIsNotAUseOfTheImport() {
+        val content = """
+            package app
+
+            import com.revenuecat.LogLevel
+            import com.x.getProvider
+
+            fun init() {
+                // starter:module purchases begin
+                configure(LogLevel.DEBUG)
+                // starter:module purchases end
+                Logger.setLevel(Logger.LogLevel.VERBOSE)
+                scope.getProvider()
+            }
+        """.trimIndent()
+        val stripped = ModuleMarkers.strip(content, keep = emptySet())!!
+        assertFalse("import com.revenuecat.LogLevel" in stripped, stripped)
+        assertTrue("import com.x.getProvider" in stripped, "an extension call after a dot is a use")
+    }
+
+    @Test
+    fun blocksReturnTheCodeOfEachModule() {
+        val content = """
+            fun init() {
+                // starter:module a begin
+                startA()
+                    // starter:module b begin
+                    startB()
+                    // starter:module b end
+                // starter:module a end
+            }
+        """.trimIndent()
+        assertEquals(
+            listOf(
+                ModuleMarkers.Block(id = "a", code = "startA()\n    startB()"),
+                ModuleMarkers.Block(id = "b", code = "startB()"),
+            ),
+            ModuleMarkers.blocks(content),
+        )
     }
 
     @Test
