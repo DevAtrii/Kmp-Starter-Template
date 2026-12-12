@@ -78,6 +78,12 @@ Tests and the compiler catch most missed steps. Run them before you open a pull 
 
 ## 7. Check by hand
 
+- `RealTemplateGenerateTest` and `ExistingProjectFlowsTest` (in `:generator:data:jvmTest`) generate
+  from this checkout and fail when a project still references a module that was left out or removed.
+- `.github/scripts/generator-compile-gate.sh` generates module-mode projects (required only, each
+  optional group alone, and everything) and builds them with Gradle. Add the new module's ids to
+  its group's line in the script. CI runs it on pull requests that touch the template or
+  the generator; run it locally before a release.
 - CLI: `./gradlew :generator:cli:assembleStarterCliNpm`, then
   `node generator/cli/npm-package/bin/starter.js create --zip <zip of this repo>` (`git archive HEAD`).
   Pick only the new module, and build the result in both Library and Module mode.
