@@ -2,7 +2,8 @@
 # The CLI downloads starter source from these releases (zipball via tag).
 #
 # Version is read from gradle/libs.versions.toml (lib-version-major/minor/patch).
-# Tag format: vMAJOR.MINOR.PATCH (e.g. v0.5.2)
+# Tag format: MAJOR.MINOR.PATCH (e.g. 0.6.1); release name keeps the v prefix (v0.6.1).
+# Older releases (e.g. v0.4.0) used vMAJOR.MINOR.PATCH tags.
 #
 # Triggers when "Publish KMP libraries to Maven Central" completes successfully.
 # Also supports manual workflow_dispatch.
@@ -50,7 +51,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG_NAME="v${{ steps.get_version.outputs.VERSION }}"
+          # Must match tag_name of the "Create GitHub Release" step (no v prefix).
+          TAG_NAME="${{ steps.get_version.outputs.VERSION }}"
           if gh release view "$TAG_NAME" > /dev/null 2>&1; then
             echo "::error::Release $TAG_NAME already exists. Bump lib-version-* in gradle/libs.versions.toml."
             exit 1

@@ -48,7 +48,14 @@ kotlin {
     }
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        browser()
+        // Bundle is served from https://starter.atherio.dev/generator/ as generator.js
+        outputModuleName.set("generator")
+        browser {
+            commonWebpackConfig {
+                outputFileName = "generator.js"
+            }
+        }
+        binaries.executable()
     }
 
     sourceSets {
