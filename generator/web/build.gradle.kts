@@ -29,6 +29,8 @@ plugins {
 
 compose.resources {
     generateResClass = auto
+    packageOfResClass = "com.kmpstarter.generator_web.resources"
+    publicResClass = false
 }
 
 kotlin {
@@ -48,14 +50,26 @@ kotlin {
     }
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        browser()
+        // Bundle is served from https://starter.atherio.dev/generator/ as generator.js
+        outputModuleName.set("generator")
+        browser {
+            commonWebpackConfig {
+                outputFileName = "generator.js"
+            }
+        }
+        binaries.executable()
     }
 
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlin.stdlib)
             api(projects.generator.domain)
-            // add more deps
+            implementation(projects.generator.data)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
         }
 
         jsMain.dependencies {

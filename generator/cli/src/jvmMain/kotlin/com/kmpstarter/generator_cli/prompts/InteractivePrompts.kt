@@ -30,6 +30,8 @@ import com.github.ajalt.mordant.widgets.SelectList
 import com.kmpstarter.generator_domain.ModuleCatalog
 import com.kmpstarter.generator_domain.ModuleOption
 import com.kmpstarter.generator_domain.ProjectInputRules
+import com.kmpstarter.generator_domain.description
+import com.kmpstarter.generator_domain.label
 import com.kmpstarter.generator_domain.ProjectMode
 import com.kmpstarter.generator_domain.StarterModules
 
@@ -42,8 +44,8 @@ object InteractivePrompts {
     private const val CHOICE_PICK = "Pick modules"
     private const val CHOICE_REQUIRED = "Required only"
 
-    private const val MODE_LIB = "Library"
-    private const val MODE_MODULE = "Module"
+    private val MODE_LIB = ProjectMode.LIB.label
+    private val MODE_MODULE = ProjectMode.MODULE.label
 
     /** Lines the multi-select needs besides its entries: title, active description, key hints. */
     private const val SELECT_CHROME_LINES = 6
@@ -120,11 +122,11 @@ object InteractivePrompts {
 
         val lib = SelectList.Entry(
             title = MODE_LIB + if (default == ProjectMode.LIB) " (Recommended)" else "",
-            description = "Starter modules come from Maven Central as libraries. Small project, easy upgrades.",
+            description = ProjectMode.LIB.description,
         )
         val module = SelectList.Entry(
             title = MODE_MODULE + if (default == ProjectMode.MODULE) " (Recommended)" else "",
-            description = "Starter modules are copied in as Gradle modules, so you can edit their source.",
+            description = ProjectMode.MODULE.description,
         )
         val selected = selectOne(
             title = "Project mode",

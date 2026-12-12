@@ -27,6 +27,7 @@ import com.kmpstarter.generator_cli.prompts.InteractivePrompts
 import com.kmpstarter.generator_cli.util.CliUpdateGuard
 import com.kmpstarter.generator_domain.ModuleCatalog
 import com.kmpstarter.generator_domain.ProjectInputRules
+import com.kmpstarter.generator_domain.ProjectReview
 import com.kmpstarter.generator_domain.ProjectMode
 import com.kmpstarter.generator_domain.StarterProject
 import kotlinx.coroutines.runBlocking
@@ -101,7 +102,7 @@ class CreateCommand : CliktCommand(name = "create") {
                 else -> true
             }
 
-            val defaultZip = "${name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "starter-app" }}.zip"
+            val defaultZip = ProjectInputRules.zipFileName(name)
             val output = outputOption ?: if (interactive) {
                 InteractivePrompts.promptString(
                     message = "Output zip path",
@@ -128,20 +129,9 @@ class CreateCommand : CliktCommand(name = "create") {
             )
 
             if (interactive) {
-                val optionalCount = selectedModules.count { module ->
-                    ModuleCatalog.optionFor(module)?.required == false
-                }
                 InteractivePrompts.printSummary(
                     title = "Review",
-                    rows = listOf(
-                        "App name" to name,
-                        "Package" to pkg,
-                        "Mode" to mode.name.lowercase(),
-                        "Feature" to feature,
-                        "Modules" to "${selectedModules.size} (${optionalCount} optional)",
-                        "Workflows" to if (includeWorkflows) "yes" else "no",
-                        "Output" to output + if (extract) " (extracted)" else "",
-                    ),
+                    rows = ProjectReview.rows(project, output = output + if (extract) " (extracted)" else ""),
                 )
                 if (!InteractivePrompts.promptYesNoChoice("Create the project?", default = true)) {
                     throw PrintMessage("Cancelled.", statusCode = 130, printError = true)

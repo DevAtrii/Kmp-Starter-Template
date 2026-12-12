@@ -50,6 +50,9 @@ interface StarterProjectsRepository {
         val TOOLING_SOURCE_CODE_FILES = listOf(
             "zensical.toml",
             "mkdocs.yml",
+            // Instructions for working on the template itself, not on apps made from it.
+            "AGENTS.md",
+            "CLAUDE.md",
         )
         val TOOLING_SETTINGS_GRADLE_MODULES = listOf(
             ":generator:data",

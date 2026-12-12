@@ -71,6 +71,10 @@ object ProjectInputRules {
         }
     }
 
+    /** Default output file for an app: `Demo App` → `demo-app.zip`. */
+    fun zipFileName(appName: String): String =
+        appName.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "starter-app" } + ".zip"
+
     fun validateAppName(name: String): String? {
         val trimmed = name.trim()
         return when {

@@ -1,0 +1,189 @@
+<!doctype html>
+<!--
+  KMP Starter web generator (alpha).
+  Served from https://starter.atherio.dev/generator/ — keep every path relative and never add a <base> tag.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Generate a Kotlin Multiplatform starter project in your browser.">
+    <title>KMP Starter Generator (alpha)</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <style>
+        :root {
+            --bg: #fbf8ff;
+            --fg: #1b1b21;
+            --muted: #46464f;
+            --primary: #4648d4;
+            --pill: #c6e7ff;
+            --on-pill: #001e2e;
+            --track: #e4e1e9;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121318;
+                --fg: #e4e1e9;
+                --muted: #c7c5d0;
+                --primary: #c0c1ff;
+                --pill: #004c6c;
+                --on-pill: #c6e7ff;
+                --track: #34343a;
+            }
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--fg);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .notice {
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            height: 100%;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .notice[hidden] {
+            display: none;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            animation: float 2.2s ease-in-out infinite alternate;
+        }
+
+        .title {
+            background: linear-gradient(90deg, #3d4be6, #a66cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .pill {
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--pill);
+            color: var(--on-pill);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .bar {
+            position: relative;
+            width: 180px;
+            height: 4px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--track);
+        }
+
+        .bar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 40%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #22c8f5, #3d4be6, #a66cf6);
+            animation: slide 1.1s ease-in-out infinite;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .notice code {
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(127, 127, 127, 0.18);
+        }
+
+        .notice a {
+            color: var(--primary);
+        }
+
+        @keyframes slide {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(250%); }
+        }
+
+        @keyframes float {
+            from { transform: translateY(0) rotate(-4deg); }
+            to { transform: translateY(-4px) rotate(4deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logo, .bar::after { animation: none; }
+        }
+    </style>
+</head>
+<body>
+<div id="splash" class="notice" role="status" aria-live="polite">
+    <div class="brand">
+        <img class="logo" src="logo.png" alt="" width="56" height="56">
+        <span class="title">KMP Starter Generator</span>
+        <span class="pill">ALPHA</span>
+    </div>
+    <div class="bar" aria-hidden="true"></div>
+    <span class="hint">Loading the generator…</span>
+</div>
+<div id="unsupported" class="notice" hidden>
+    <strong>This browser can't run the web generator.</strong>
+    <span>It needs WebAssembly GC (recent Chrome, Edge, Firefox or Safari 18.2+).</span>
+    <span>Use the CLI instead: <code>npm install -g @devatrii/starter</code> then <code>starter create</code></span>
+    <a href="../getting-started/">Getting started</a>
+</div>
+<script>
+    (function () {
+        // Minimal module with a GC struct type; validates only when Wasm GC is supported.
+        var supportsWasmGc = false;
+        try {
+            supportsWasmGc = typeof WebAssembly === "object" &&
+                WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+        } catch (e) {
+            supportsWasmGc = false;
+        }
+
+        function showUnsupported() {
+            var splash = document.getElementById("splash");
+            if (splash) splash.remove();
+            document.getElementById("unsupported").hidden = false;
+        }
+
+        if (!supportsWasmGc) {
+            showUnsupported();
+            return;
+        }
+
+        var script = document.createElement("script");
+        script.src = "generator.js";
+        script.onerror = showUnsupported;
+        document.body.appendChild(script);
+    })();
+</script>
+</body>
+</html>

@@ -23,7 +23,7 @@ class TerminalProgress : GenerateProgress {
     private var currentStep: GenerateStep? = null
     private var completed = 0
 
-    override fun onStep(step: GenerateStep) {
+    override suspend fun onStep(step: GenerateStep) {
         finishCurrent()
         currentStep = step
         print("\r  · ${step.message}...")
