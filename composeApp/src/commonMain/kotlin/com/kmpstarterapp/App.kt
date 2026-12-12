@@ -113,7 +113,9 @@ private object AppConfig {
         subclass(AppScreens.Welcome::class)
         subclass(AppScreens.Splash::class)
         subclass(AppScreens.Onboarding::class)
+        // starter:module feature-purchases-presentation begin
         subclass(AppScreens.Purchases::class)
+        // starter:module feature-purchases-presentation end
     }
 
     /*

@@ -222,6 +222,8 @@ sealed class StarterModules : BaseModule {
             Features.Resources,
             Features.Navigation,
             Features.Locale,
+            // Core Domain logs app events through it, so every project needs it.
+            Features.Analytics.Domain,
         )
     }
 
@@ -281,7 +283,9 @@ sealed class StarterModules : BaseModule {
             data object Domain : Analytics() {
                 override val packageName: String = "com.kmpstarter.feature_analytics_domain"
 
-                override fun dependencies(): List<StarterModules> = listOf()
+                override fun dependencies(): List<StarterModules> = listOf(
+                    Starter.Core,
+                )
 
                 override fun koinModules(): List<String> = listOf(
                     "analyticsDomainModule"
@@ -310,7 +314,9 @@ sealed class StarterModules : BaseModule {
 
                 override fun koinModules(): List<String> = listOf("coreDomainModule")
 
-                override fun dependencies(): List<StarterModules> = listOf()
+                override fun dependencies(): List<StarterModules> = listOf(
+                    Analytics.Domain,
+                )
             }
 
             @Serializable
@@ -321,6 +327,8 @@ sealed class StarterModules : BaseModule {
 
                 override fun dependencies(): List<StarterModules> = listOf(
                     Domain,
+                    Analytics.Domain,
+                    Resources,
                     Starter.Ui.Layouts
                 )
             }
@@ -374,7 +382,6 @@ sealed class StarterModules : BaseModule {
 
                 override fun dependencies(): List<StarterModules> = listOf(
                     Starter.Core,
-                    Resources,
                 )
             }
 
@@ -619,6 +626,7 @@ sealed class StarterModules : BaseModule {
                 }
 
                 override fun dependencies(): List<StarterModules> = listOf(
+                    Starter.Core,
                     Utils
                 )
             }

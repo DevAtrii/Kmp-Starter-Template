@@ -40,7 +40,9 @@ annotation class AppInitializerDsl
 @Stable
 @AppInitializerDsl
 internal class KmpAppInitializer(
+    // starter:module feature-purchases-domain begin
     private val purchasesLogics: PurchasesLogics,
+    // starter:module feature-purchases-domain end
 ) {
 
     companion object {
@@ -77,7 +79,9 @@ internal class KmpAppInitializer(
      */
     private fun onNonAuthSessionStarted() {
         Log.d(TAG, "onNonAuthSessionStarted: Initializing non-auth dependencies...")
+        // starter:module feature-purchases-domain begin
         getProducts()
+        // starter:module feature-purchases-domain end
     }
 
     /**
@@ -107,9 +111,12 @@ internal class KmpAppInitializer(
             TAG,
             "onAuthSessionStarted: User session detected. Synchronizing auth-related tasks..."
         )
+        // starter:module feature-purchases-domain begin
         signInUserToPurchases()
+        // starter:module feature-purchases-domain end
     }
 
+    // starter:module feature-purchases-domain begin
     /**
      * Pre-fetches store products and caches them in the backend.
      * This ensures that when the user opens the Paywall, the products load instantly.
@@ -145,6 +152,7 @@ internal class KmpAppInitializer(
            }
         */
     }
+    // starter:module feature-purchases-domain end
 }
 
 

@@ -52,23 +52,43 @@ private val starterModules = module {
         eventsModule,
         dataStoreModule,
         /*Feature: Database*/
+        // starter:module feature-database begin
         databaseModule,
+        // starter:module feature-database end
         /*Feature: Purchases*/
+        // starter:module feature-purchases-data begin
         purchasesDataModule,
+        // starter:module feature-purchases-data end
+        // starter:module feature-purchases-domain begin
         purchasesDomainModule,
+        // starter:module feature-purchases-domain end
+        // starter:module feature-purchases-presentation begin
         purchasesPresentationModule,
+        // starter:module feature-purchases-presentation end
         /*Feature: Analytics*/
         analyticsDomainModule,
+        // starter:module feature-analytics-data begin
         analyticsDataModule,
+        // starter:module feature-analytics-data end
         /*Feature: Navigation*/
         appNavigationModule,
         /*Feature: RemoteConfig*/
+        // starter:module feature-remote-config-data begin
         remoteConfigDataModule,
+        // starter:module feature-remote-config-data end
+        // starter:module feature-remote-config-domain begin
         remoteConfigDomainModule,
+        // starter:module feature-remote-config-domain end
         /*Feature: Notifications*/
+        // starter:module feature-notifications-core begin
         notificationsCoreModule,
+        // starter:module feature-notifications-core end
+        // starter:module feature-notifications-local begin
         notificationsLocalModule,
+        // starter:module feature-notifications-local end
+        // starter:module feature-notifications-push begin
         notificationsPushModule,
+        // starter:module feature-notifications-push end
     )
 }
 

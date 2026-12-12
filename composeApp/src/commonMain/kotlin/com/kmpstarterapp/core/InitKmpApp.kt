@@ -60,15 +60,22 @@ fun initKmpApp(
     // 2. Feature-Specific Initialization (YOU CAN INIT OTHER STUFF HERE)
     // Configures platform-specific billing and remote toggle logic.
     initLogger()
+    // starter:module feature-purchases-data begin
     initRevenueCat(
         apiKey = AppConstants.REVENUE_CAT_API_KEY,
     ) {
         logLevel = if (platform.debug) LogLevel.DEBUG else LogLevel.ERROR
     }
+    // starter:module feature-purchases-data end
+    // starter:module feature-analytics-data begin
     initAppAnalytics()
+    // starter:module feature-analytics-data end
+    // starter:module feature-remote-config-data begin
     initRemoteConfig()
+    // starter:module feature-remote-config-data end
 }
 
+// starter:module feature-analytics-data begin
 @OptIn(AndroidOnlyStarterApi::class)
 private fun initAppAnalytics() {
     /*initialize all providers before calling initAnalytics{}*/
@@ -89,6 +96,7 @@ private fun initAppAnalytics() {
         )
     }
 }
+// starter:module feature-analytics-data end
 
 private fun initLogger() {
     StarterLogger.setLogLevel(
@@ -97,6 +105,7 @@ private fun initLogger() {
 }
 
 
+// starter:module feature-remote-config-data begin
 private fun initRemoteConfig() {
     CoroutineScope(Dispatchers.IO).launch {
         RemoteConfig.init(
@@ -104,6 +113,7 @@ private fun initRemoteConfig() {
         )
     }
 }
+// starter:module feature-remote-config-data end
 
 
 

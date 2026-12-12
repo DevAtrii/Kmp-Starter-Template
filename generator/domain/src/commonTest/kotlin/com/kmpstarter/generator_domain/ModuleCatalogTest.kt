@@ -103,14 +103,14 @@ class ModuleCatalogTest {
     @Test
     fun autoAddedModulesReportWhoNeedsThem() {
         val resolution = ModuleCatalog.resolveWithReasons(
-            listOf(StarterModules.Features.Analytics.DataFirebase),
+            listOf(StarterModules.Features.Notifications.Push),
         )
 
-        assertTrue(StarterModules.Features.Analytics.DataFirebase in resolution.modules)
-        assertTrue(StarterModules.Features.Analytics.Domain in resolution.modules)
+        assertTrue(StarterModules.Features.Notifications.Push in resolution.modules)
+        assertTrue(StarterModules.Features.Notifications.Core in resolution.modules)
         assertEquals(
-            StarterModules.Features.Analytics.DataFirebase,
-            resolution.autoAdded[StarterModules.Features.Analytics.Domain],
+            StarterModules.Features.Notifications.Push,
+            resolution.autoAdded[StarterModules.Features.Notifications.Core],
         )
     }
 
@@ -118,12 +118,12 @@ class ModuleCatalogTest {
     fun explicitlySelectedOrRequiredModulesAreNotReportedAsAutoAdded() {
         val resolution = ModuleCatalog.resolveWithReasons(
             listOf(
-                StarterModules.Features.Analytics.Domain,
-                StarterModules.Features.Analytics.Data,
+                StarterModules.Features.Notifications.Core,
+                StarterModules.Features.Notifications.Local,
             ),
         )
 
-        assertFalse(StarterModules.Features.Analytics.Domain in resolution.autoAdded)
+        assertFalse(StarterModules.Features.Notifications.Core in resolution.autoAdded)
         ModuleCatalog.requiredModules().forEach { required ->
             assertFalse(required in resolution.autoAdded, "${required.mavenArtifactId()} is required")
         }

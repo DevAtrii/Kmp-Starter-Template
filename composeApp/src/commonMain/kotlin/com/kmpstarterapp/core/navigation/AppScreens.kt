@@ -30,7 +30,9 @@ sealed class AppScreens : NavKey {
     @Serializable
     data object Onboarding : AppScreens()
 
+    // starter:module feature-purchases-presentation begin
     @Serializable
     data class Purchases(val onNavigate: (StarterNavigator) -> Unit = { it.navigateUp() }) :
         AppScreens()
+    // starter:module feature-purchases-presentation end
 }

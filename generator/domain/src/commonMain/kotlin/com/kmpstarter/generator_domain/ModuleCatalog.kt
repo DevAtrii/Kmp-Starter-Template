@@ -157,6 +157,7 @@ object ModuleCatalog {
             label = "Domain",
             description = "Analytics interface and events that the rest of the app logs against.",
             group = ModuleGroup.ANALYTICS,
+            required = true,
         ),
         option(
             module = StarterModules.Features.Analytics.Data,
