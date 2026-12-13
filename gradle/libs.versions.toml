@@ -12,12 +12,12 @@ app-version-minor = "0"
 app-version-patch = "0"
 # starter libs versions
 lib-version-major = "0"
-lib-version-minor = "6"
-lib-version-patch = "2"
+lib-version-minor = "7"
+lib-version-patch = "0"
 # cli versions
 cli-version-major = "0"
-cli-version-minor = "5"
-cli-version-patch = "8"
+cli-version-minor = "6"
+cli-version-patch = "0"
 # Maven publish (starter libraries → Central / .starter-libs)
 vanniktech-maven-publish = "0.36.0"
 
@@ -107,7 +107,7 @@ kotlin-wrappers = "2026.12.1"
 browser = "1.10.0"
 
 
-starter="0.6.2"
+starter="0.7.0"
 
 [libraries]
 androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
