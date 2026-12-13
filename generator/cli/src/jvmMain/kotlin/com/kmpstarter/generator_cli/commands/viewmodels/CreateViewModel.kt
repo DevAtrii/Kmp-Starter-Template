@@ -17,6 +17,7 @@ package com.kmpstarter.generator_cli.commands.viewmodels
 
 import androidx.lifecycle.ViewModel
 import com.kmpstarter.generator_cli.util.CliPaths
+import com.kmpstarter.generator_cli.util.CliProgress
 import com.kmpstarter.generator_cli.util.TerminalProgress
 import com.kmpstarter.generator_data.interfaces.StarterProjectFileManager
 import com.kmpstarter.generator_domain.GenerateStep
@@ -38,7 +39,7 @@ class CreateViewModel(
         outputZipPath: String,
         extract: Boolean,
         sourceZipPath: String? = null,
-        progress: TerminalProgress = TerminalProgress(),
+        progress: CliProgress = TerminalProgress(),
     ): Result<CreateResult> {
         val result = runCatching {
             val zipBytes = repository.generate(

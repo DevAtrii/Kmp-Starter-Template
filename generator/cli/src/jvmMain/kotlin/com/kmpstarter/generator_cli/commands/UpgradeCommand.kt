@@ -27,6 +27,9 @@ import com.kmpstarter.generator_cli.util.CliReport
 import com.kmpstarter.generator_domain.ModuleCatalog
 import com.kmpstarter.generator_domain.StarterModules
 import kotlinx.coroutines.runBlocking
+import com.kmpstarter.generator_cli.CliVersion
+import com.kmpstarter.generator_cli.prompts.tui.Tui
+import com.kmpstarter.generator_cli.util.TerminalProgress
 import org.koin.mp.KoinPlatform
 
 class UpgradeCommand : CliktCommand(name = "upgrade") {
@@ -53,24 +56,30 @@ class UpgradeCommand : CliktCommand(name = "upgrade") {
 
     override fun run() {
         runBlocking {
+            Tui.intro("upgrade", CliVersion.VALUE)
             val viewModel = KoinPlatform.getKoin().get<UpgradeViewModel>()
-            viewModel.upgrade(
+            val progress = TerminalProgress(title = "Upgrading", doneTitle = "Upgraded")
+            progress.step("Comparing your modules with the new template")
+            val outcome = viewModel.upgrade(
                 dir = dir,
                 module = moduleOption,
                 targetVersion = versionOption,
                 force = yes,
                 sourceZipPath = zipOption,
-            ).onSuccess { result ->
-                echo("Upgraded starter ${result.fromVersion} → ${result.toVersion}")
-                if (result.upgraded.isNotEmpty()) {
-                    echo("  updated: ${result.upgraded.joinToString()}")
+            )
+            progress.finish(outcome.isSuccess)
+            outcome.onSuccess { result ->
+                val details = buildList {
+                    if (result.upgraded.isNotEmpty()) add("updated ${result.upgraded.joinToString()}")
+                    if (result.skippedBecauseDirty.isNotEmpty()) {
+                        add("skipped, changed locally (pass --yes to overwrite): ${result.skippedBecauseDirty.joinToString()}")
+                    }
                 }
-                if (result.skippedBecauseDirty.isNotEmpty()) {
-                    echo("  skipped (dirty, pass --yes to overwrite): ${result.skippedBecauseDirty.joinToString()}")
-                }
-                CliReport.warnings({ echo(it) }, result.warnings)
+                Tui.info("Starter ${result.fromVersion} ${Tui.glyphs.arrow} ${result.toVersion}", details)
+                CliReport.warnings(result.warnings)
+                Tui.outro("Sync Gradle, then build.")
             }.onFailure { error ->
-                throw CliktError(error.message ?: "Failed to upgrade starter.")
+                Tui.fail(error.message ?: "Failed to upgrade starter.")
             }
         }
     }

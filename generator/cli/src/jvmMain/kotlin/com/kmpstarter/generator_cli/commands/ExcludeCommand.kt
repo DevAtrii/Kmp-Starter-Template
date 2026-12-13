@@ -27,6 +27,10 @@ import com.kmpstarter.generator_cli.prompts.InteractivePrompts
 import com.kmpstarter.generator_domain.ProjectMode
 import com.kmpstarter.generator_domain.StarterModules
 import kotlinx.coroutines.runBlocking
+import com.kmpstarter.generator_cli.CliVersion
+import com.kmpstarter.generator_cli.prompts.tui.Theme
+import com.kmpstarter.generator_cli.prompts.tui.Tui
+import com.kmpstarter.generator_domain.label
 import org.koin.mp.KoinPlatform
 
 class ExcludeCommand : CliktCommand(name = "exclude") {
@@ -53,19 +57,14 @@ class ExcludeCommand : CliktCommand(name = "exclude") {
 
     override fun run() {
         runBlocking {
+            Tui.intro("exclude", CliVersion.VALUE)
             val viewModel = KoinPlatform.getKoin().get<ExcludeViewModel>()
-
             val module = moduleOption ?: run {
-                echo("Exclude a starter module from an existing project")
-                echo("")
                 val installed = viewModel.installedModules(dir).toSet()
                 val removable = ModuleCatalog.options.filter { !it.required && it.module in installed }
-                if (removable.isEmpty()) {
-                    throw CliktError("No optional starter modules found in this project to exclude.")
-                }
-                InteractivePrompts.promptSingleModule(removable, title = "Select a module to exclude")
+                if (removable.isEmpty()) Tui.fail("No optional starter modules found in this project to exclude.")
+                InteractivePrompts.promptSingleModule(removable, title = "Module to exclude")
             }
-
             val resolvedMode = mode ?: viewModel.readStarterJson(dir)?.mode ?: run {
                 if (moduleOption != null) {
                     throw CliktError("Project mode is required. Pass --mode or run init to create starter.json.")
@@ -73,20 +72,21 @@ class ExcludeCommand : CliktCommand(name = "exclude") {
                 InteractivePrompts.promptProjectMode()
             }
 
+            val label = ModuleCatalog.labelFor(module)
             viewModel.exclude(
                 dir = dir,
                 module = module,
                 mode = resolvedMode,
                 targetModule = target,
             ).onSuccess { result ->
-                val moduleId = module.mavenArtifactId()
-                echo("Excluded '$moduleId' from '$dir' (mode=$resolvedMode, target=${result.targetModule})")
-                if (result.cleanedFiles.isNotEmpty()) {
-                    echo("  removed its code from: ${result.cleanedFiles.joinToString()}")
+                val details = buildList {
+                    add("mode ${resolvedMode.label} ${Tui.glyphs.dot} target ${result.targetModule}")
+                    if (result.cleanedFiles.isNotEmpty()) add("removed its code from ${result.cleanedFiles.joinToString()}")
                 }
-                echo("  Check your own code for other uses of it before building.")
+                Tui.success("Excluded $label", details.map { Theme.muted(it) })
+                Tui.outro("Check your own code for other uses of it before building.")
             }.onFailure { error ->
-                throw CliktError(error.message ?: "Failed to exclude module.")
+                Tui.fail(error.message ?: "Failed to exclude module.")
             }
         }
     }

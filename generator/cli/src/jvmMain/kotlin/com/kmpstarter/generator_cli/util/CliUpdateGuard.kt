@@ -18,6 +18,7 @@ package com.kmpstarter.generator_cli.util
 import com.github.ajalt.clikt.core.CliktError
 import com.kmpstarter.generator_cli.CliInvocation
 import com.kmpstarter.generator_cli.prompts.InteractivePrompts
+import com.kmpstarter.generator_cli.prompts.tui.Tui
 import com.kmpstarter.generator_data.di.closeGeneratorResources
 import com.kmpstarter.generator_data.interfaces.StarterProjectSourceCodeProvider
 import org.koin.core.context.stopKoin
@@ -37,25 +38,21 @@ object CliUpdateGuard {
         val support = provider.getSourceVersionSupport().getOrNull() ?: return
         if (support.cliSupportsLatest) return
 
-        echoYellow(
-            "A newer starter release is available (${support.newestAvailable}), " +
-                "but this CLI supports up to ${support.maxSupported}.",
+        Tui.warn(
+            "Starter ${support.newestAvailable} is out, but this CLI supports up to ${support.maxSupported}.",
+            listOf("Update the CLI to get it: $UPDATE_COMMAND"),
         )
-        echo("Update the CLI to get the latest features:")
-        echo("  $UPDATE_COMMAND")
-        echo("")
 
         val shouldUpdate = try {
             InteractivePrompts.promptYesNoChoice("Update CLI now?", default = true)
         } catch (_: CliktError) {
-            echo("Could not prompt. Run `$UPDATE_COMMAND` then retry.")
+            Tui.info("Could not prompt. Run `$UPDATE_COMMAND`, then try again.")
             return
         }
 
         if (!shouldUpdate) return
 
-        echo("")
-        echo("Updating CLI...")
+        Tui.info("Updating the CLI with npm")
         runNpmUpdate()
         relaunchWithUpdatedCli()
     }
@@ -91,9 +88,7 @@ object CliUpdateGuard {
             listOf("starter") + args
         }
 
-        echo("")
-        echo("CLI updated. Continuing project initialization with the new CLI...")
-        echo("")
+        Tui.success("CLI updated. Continuing with the new CLI.")
 
         val process = try {
             ProcessBuilder(command)
@@ -101,8 +96,7 @@ object CliUpdateGuard {
                 .apply { environment()[SKIP_ENV] = "1" }
                 .start()
         } catch (error: IOException) {
-            echo("CLI updated, but could not restart `starter` (${error.message}).")
-            echo("Re-run your command to use the new CLI.")
+            Tui.warn("CLI updated, but could not restart `starter` (${error.message}).", listOf("Run your command again."))
             return
         }
 
@@ -114,11 +108,4 @@ object CliUpdateGuard {
     private fun isWindows(): Boolean =
         System.getProperty("os.name").orEmpty().lowercase().contains("win")
 
-    private fun echo(message: String) {
-        System.out.println(message)
-    }
-
-    private fun echoYellow(message: String) {
-        System.out.println("\u001B[33m$message\u001B[0m")
-    }
 }

@@ -29,6 +29,11 @@ import com.kmpstarter.generator_cli.util.CliUpdateGuard
 import com.kmpstarter.generator_domain.ProjectInputRules
 import com.kmpstarter.generator_domain.ProjectMode
 import kotlinx.coroutines.runBlocking
+import com.kmpstarter.generator_cli.CliVersion
+import com.kmpstarter.generator_cli.prompts.tui.Theme
+import com.kmpstarter.generator_cli.prompts.tui.Tui
+import com.kmpstarter.generator_cli.util.TerminalProgress
+import com.kmpstarter.generator_domain.label
 import org.koin.mp.KoinPlatform
 
 class InitCommand : CliktCommand(name = "init") {
@@ -52,61 +57,63 @@ class InitCommand : CliktCommand(name = "init") {
 
     override fun run() {
         runBlocking {
-        CliUpdateGuard.offerUpdateIfNeeded()
-        val viewModel = KoinPlatform.getKoin().get<InitViewModel>()
-        val interactive = dirOption == null || pkgOption == null || modeOption == null
+            Tui.intro("init", CliVersion.VALUE)
+            CliUpdateGuard.offerUpdateIfNeeded()
+            val viewModel = KoinPlatform.getKoin().get<InitViewModel>()
+            val interactive = dirOption == null || pkgOption == null || modeOption == null
 
-        if (interactive) {
-            echo("Initialize starter.json for an existing project")
-            echo("")
-        }
-
-        val dir = dirOption ?: InteractivePrompts.promptString(
-            message = "Project directory",
-            default = ".",
-        )
-        if (viewModel.hasStarterJson(dir) && !force) {
-            val replace = interactive && InteractivePrompts.promptYesNoChoice(
-                message = "$dir already has a starter.json. Replace it?",
-                default = false,
+            val dir = dirOption ?: InteractivePrompts.promptString(
+                message = "Project directory",
+                default = ".",
             )
-            if (!replace) {
-                throw CliktError("starter.json already exists in '$dir'. Pass --force to replace it.")
+            if (viewModel.hasStarterJson(dir) && !force) {
+                val replace = interactive && InteractivePrompts.promptYesNoChoice(
+                    message = "$dir already has a starter.json. Replace it?",
+                    default = false,
+                )
+                if (!replace) {
+                    Tui.fail("starter.json already exists in '$dir'. Pass --force to replace it.")
+                }
             }
-        }
-        val pkg = pkgOption ?: InteractivePrompts.promptString(
-            message = "Package name",
-            default = viewModel.defaultPackageName(dir),
-            validate = ProjectInputRules::validatePackageName,
-        )
-        val mode = modeOption ?: InteractivePrompts.promptProjectMode()
-        // A --zip fixes the version; otherwise offer the newest supported release.
-        val version = versionOption ?: if (interactive && zipOption == null) {
-            InteractivePrompts.promptString(
-                message = "Starter version",
-                default = viewModel.defaultStarterVersion(),
-                required = false,
-            ).ifBlank { null }
-        } else {
-            null
-        }
+            val pkg = pkgOption ?: InteractivePrompts.promptString(
+                message = "Package name",
+                default = viewModel.defaultPackageName(dir),
+                validate = ProjectInputRules::validatePackageName,
+            )
+            val mode = modeOption ?: InteractivePrompts.promptProjectMode()
+            // A --zip fixes the version; otherwise offer the newest supported release.
+            val version = versionOption ?: if (interactive && zipOption == null) {
+                InteractivePrompts.promptString(
+                    message = "Starter version",
+                    default = viewModel.defaultStarterVersion(),
+                    required = false,
+                ).ifBlank { null }
+            } else {
+                null
+            }
 
-        viewModel.init(
-            dir = dir,
-            packageName = pkg,
-            mode = mode,
-            starterVersion = version,
-            sourceZipPath = zipOption,
-        ).onSuccess { result ->
-            echo("Created ${result.starterJsonPath}")
-            if (result.adopted) {
-                echo("  included the required starter modules into ${result.targetModule ?: "the app module"}")
+            val progress = TerminalProgress(title = "Adding KMP Starter", doneTitle = "Added KMP Starter")
+            progress.step("Writing starter.json and the required modules")
+            val outcome = viewModel.init(
+                dir = dir,
+                packageName = pkg,
+                mode = mode,
+                starterVersion = version,
+                sourceZipPath = zipOption,
+            )
+            progress.finish(outcome.isSuccess)
+            outcome.onSuccess { result ->
+                val details = buildList {
+                    add("created ${result.starterJsonPath}")
+                    if (result.adopted) add("included the required modules into ${result.targetModule ?: "the app module"}")
+                    add("package ${result.packageName} ${Tui.glyphs.dot} mode ${mode.label} ${Tui.glyphs.dot} starter ${result.starterVersion}")
+                }
+                Tui.details(details)
+                CliReport.warnings(result.warnings)
+                Tui.outro("Next: ${Theme.accent("starter include")} to add optional modules.")
+            }.onFailure { error ->
+                Tui.fail(error.message ?: "Failed to initialize starter.json.")
             }
-            echo("  package=${result.packageName} mode=$mode version=${result.starterVersion}")
-            CliReport.warnings({ echo(it) }, result.warnings)
-        }.onFailure { error ->
-            throw CliktError(error.message ?: "Failed to initialize starter.json.")
-        }
         }
     }
 }
