@@ -100,3 +100,7 @@ The generator only offers template versions between `MIN_VERSION` and `MAX_VERSI
 `generator/data/.../interfaces/StarterProjectSourceCodeProvider.kt`. Release the template with the
 new module first, then raise `MAX_VERSION` to that version, so the CLI and the web generator never
 point at a module that the selected template doesn't have yet.
+
+`MIN_VERSION` is 0.7.0, the first template with `// starter:module` markers. Only raise it when
+generated projects need something older templates lack. Upgrading an existing project still fetches
+its own (older) version as the baseline, because an exact version is not limited by the range.

@@ -26,7 +26,9 @@ class SourceCode(
 
 interface StarterProjectSourceCodeProvider {
     companion object {
-        const val MIN_VERSION = "0.4.9"
+        // 0.7.0 is the first template with starter:module markers. Older templates leave imports of
+        // deselected modules behind, so projects made from them without every module do not compile.
+        const val MIN_VERSION = "0.7.0"
         const val MAX_VERSION = "0.7.0"
     }
 
