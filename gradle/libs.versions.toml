@@ -17,7 +17,7 @@ lib-version-patch = "0"
 # cli versions
 cli-version-major = "0"
 cli-version-minor = "6"
-cli-version-patch = "1"
+cli-version-patch = "2"
 # Maven publish (starter libraries → Central / .starter-libs)
 vanniktech-maven-publish = "0.36.0"
 
