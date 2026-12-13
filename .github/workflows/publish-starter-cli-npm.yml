@@ -3,8 +3,17 @@
 # Version is read from gradle/libs.versions.toml (cli-version-major/minor/patch). npm refuses a
 # version that was already published: bump cli-version-* before running this.
 #
-# Required repository secret:
-#   NPM_TOKEN — npm automation token with publish access to @devatrii/starter
+# Authentication: npm trusted publishing (OIDC), so there is no token to expire. Set it up once on
+# https://www.npmjs.com/package/@devatrii/starter/access, under "Trusted Publisher":
+#   Publisher: GitHub Actions
+#   Organization or user: DevAtrii
+#   Repository: Kmp-Starter-Template
+#   Workflow filename: publish-starter-cli-npm.yml
+# It needs npm 11.5.1 or newer (installed below) and the id-token permission.
+#
+# Fallback: the NPM_TOKEN repository secret, used only when trusted publishing is not set up.
+# npm write tokens expire after at most 90 days; an expired token fails with
+# "E404 Not Found - PUT https://registry.npmjs.org/@devatrii%2fstarter".
 #
 # Local dry-run before publishing:
 #   # Optional: trim settings.gradle.kts to generator modules only (same as CI)
@@ -23,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # npm trusted publishing
 
     steps:
       - name: Checkout
@@ -62,8 +72,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm (trusted publishing needs 11.5.1+)
+        run: |
+          npm install -g npm@latest
+          npm --version
 
       - name: Build npm package
         run: ./gradlew :generator:cli:assembleStarterCliNpm --no-configuration-cache --stacktrace
