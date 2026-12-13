@@ -1,7 +1,8 @@
 [versions]
 # Android Build Tools & SDK
-agp = "9.2.1"
+agp = "9.5.3"
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "24"
 #noinspection EditedTargetSdkVersion
 android-targetSdk = "37"
@@ -11,102 +12,102 @@ app-version-minor = "0"
 app-version-patch = "0"
 # starter libs versions
 lib-version-major = "0"
-lib-version-minor = "6"
-lib-version-patch = "2"
+lib-version-minor = "7"
+lib-version-patch = "0"
 # cli versions
 cli-version-major = "0"
-cli-version-minor = "5"
-cli-version-patch = "8"
+cli-version-minor = "6"
+cli-version-patch = "0"
 # Maven publish (starter libraries → Central / .starter-libs)
 vanniktech-maven-publish = "0.36.0"
 
 
 # Kotlin Ecosystem
-calfFilePicker = "0.12.0"
-coil = "3.5.0"
-kotlin = "2.4.0"
+calfFilePicker = "0.14.0"
+coil = "3.7.0"
+kotlin = "2.5.0"
 kotlinx-datetime = "0.8.0"
-kotlinx-serialization-json = "1.11.0"
+kotlinx-serialization-json = "1.13.0"
 coroutines = "1.11.0"
 
 # Compose & UI
-compose-multiplatform = "1.11.1"
-compose-material3 = "1.10.0-alpha05"
+compose-multiplatform = "1.13.0"
+compose-material3 = "1.13.0"
 compose-material3-icons-extended = "1.7.3"
 androidx-activity-compose = "1.13.0"
-androidx-lifecycle = "2.10.0"
-navigation-compose = "2.9.2"
+androidx-lifecycle = "2.11.0"
+navigation-compose = "2.10.0"
 
 
 # Firebase & Authentication
-firebase-bom = "34.16.0"
-gitlive-firebase = "2.4.0"
-kmpauth-google = "2.3.1"
-google-services = "4.5.0"
+firebase-bom = "35.3.0"
+gitlive-firebase = "3.0.0"
+kmpauth-google = "3.0.6"
+google-services = "4.6.0"
 
 # Networking
-ktor = "3.5.1"
-slf4j = "2.0.18"
+ktor = "3.6.2"
+slf4j = "2.0.20"
 
 # Dependency Injection
 koin = "4.2.2"
-navigation3 = "1.1.1"
-navigation3-lifecycle-viewmodel = "2.10.0"
+navigation3 = "1.2.0"
+navigation3-lifecycle-viewmodel = "2.11.0"
 
 # Google Play Services
-play-services-ads = "25.4.0"
+play-services-ads = "25.5.0"
 play-update-ktx = "2.1.0"
 play-instsall-referrer = "2.2"
 play-review-ktx = "2.0.2"
 
 # RevenueCat Purchases
 #noinspection GradleDependency
-purchases-kmp = "3.15.0"
+purchases-kmp = "4.4.0"
 
 # Data Storage
-data-store = "1.2.1"
+data-store = "1.3.0"
 
 # Database
-room = "2.8.4"
-ksp = "2.3.6"
-sqlite = "2.7.0"
+room = "2.8.5"
+ksp = "2.3.15"
+sqlite = "2.7.1"
 
 # Testing
 androidx-test-ext = "1.3.0"
 
 # Utilities
-logging = "2.1.1"
+logging = "2.1.2"
 atomic-fu = "0.33.0"
 stately-common = "2.1.0"
-clikt = "5.1.0"
+clikt = "5.2.1"
 
 #Accompinist
 accompanist-system-ui-controller = "0.36.0"
 
 swift-klib = "0.6.4"
-spm-kmp = "1.9.4"
+spm-kmp = "1.9.7"
 
 # notifications
-alarmee = "2.7.0"
-onesignal = "5.9.5"
+alarmee = "2.8.0"
+onesignal = "5.11.1"
 
-mixpanel-android = "8.9.0"
+mixpanel-android = "8.14.0"
 runner = "1.7.0"
 core = "1.7.0"
-coreKtx = "1.19.0"
-startup = "1.1.1"
+coreKtx = "1.19.1"
+startup = "1.2.0"
 junit = "4.13.2"
 espressoCore = "3.7.0"
-appcompat = "1.7.1"
+appcompat = "1.8.0"
 material = "1.14.0"
 
 # ios deps using spm-for-kmp Plugin
 ios-mixpanel-swift = "5.2.0"
-kotlin-wrappers = "2026.7.1"
+kotlin-wrappers = "2026.12.1"
 browser = "1.10.0"
 
 
-starter="0.6.0"
+starter="0.7.0"
 
 [libraries]
 androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }

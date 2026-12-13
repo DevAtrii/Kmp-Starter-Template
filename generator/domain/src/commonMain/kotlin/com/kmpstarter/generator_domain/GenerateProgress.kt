@@ -32,6 +32,10 @@ enum class GenerateStep(val message: String) {
     EXTRACTING_OUTPUT("Extracting project"),
 }
 
+/**
+ * Reports generation steps. Suspends so a caller on a single-threaded platform (the browser) can
+ * let the UI draw between steps.
+ */
 fun interface GenerateProgress {
-    fun onStep(step: GenerateStep)
+    suspend fun onStep(step: GenerateStep)
 }

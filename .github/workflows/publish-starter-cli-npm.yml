@@ -1,6 +1,7 @@
 # Publishes the KMP Starter CLI fat JAR as @devatrii/starter on npm.
 #
-# Version is read from gradle/libs.versions.toml (lib-version-major/minor/patch).
+# Version is read from gradle/libs.versions.toml (cli-version-major/minor/patch). npm refuses a
+# version that was already published: bump cli-version-* before running this.
 #
 # Required repository secret:
 #   NPM_TOKEN — npm automation token with publish access to @devatrii/starter

@@ -39,9 +39,11 @@ val appNavigationModule = module {
         val navigator = StarterNavigator.getCurrent()
         WelcomeScreen(
             onGetStartedClick = {
+                // starter:module feature-purchases-presentation begin
                 navigator.navigateTo(
                     route = AppScreens.Purchases()
                 )
+                // starter:module feature-purchases-presentation end
             }
         )
     }
@@ -72,6 +74,7 @@ val appNavigationModule = module {
         )
     }
 
+    // starter:module feature-purchases-presentation begin
     navigation<AppScreens.Purchases> { route ->
         val navigator = StarterNavigator.getCurrent()
         val eventsTracker: EventsTracker = koinInject()
@@ -123,6 +126,7 @@ val appNavigationModule = module {
             },
         )
     }
+    // starter:module feature-purchases-presentation end
 
 }
 

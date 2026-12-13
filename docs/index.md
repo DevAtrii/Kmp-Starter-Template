@@ -32,6 +32,9 @@ It will help you cut the noise of setting up basic things such as remote config,
 </div>
 
 
+[Create a project in the browser](https://starter.atherio.dev/generator/){ .md-button .md-button--primary target="_blank" rel="noopener" }
+[Getting started](getting-started.md){ .md-button }
+
 Each feature follows clean architecture with data, domain, and presentation layers. You can easily make changes in any layer. For example, for analytics it uses Mixpanel; if you want to swap it with PostHog, you can do it by just changing the analytics data source.
 
 ---

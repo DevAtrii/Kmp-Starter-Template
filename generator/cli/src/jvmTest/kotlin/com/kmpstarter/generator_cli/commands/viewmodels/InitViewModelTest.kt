@@ -82,6 +82,6 @@ class InitViewModelTest {
                 },
             ),
         )
-        assertEquals("com.kmpstarter", viewModel.defaultPackageName())
+        assertEquals("com.kmpstarter", runBlocking { viewModel.defaultPackageName() })
     }
 }

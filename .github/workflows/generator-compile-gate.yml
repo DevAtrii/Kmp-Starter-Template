@@ -1,0 +1,54 @@
+# Generates projects from the template with the starter CLI and builds them
+# (.github/scripts/generator-compile-gate.sh). Catches template or generator changes that
+# produce projects that don't compile, such as a module left out whose code is still referenced.
+name: Generator compile gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - generator/**
+      - composeApp/**
+      - androidApp/**
+      - starter/**
+      - features/**
+      - build-logic/**
+      - gradle/**
+      - settings.gradle.kts
+      - build.gradle.kts
+      - .github/scripts/generator-compile-gate.sh
+      - .github/workflows/generator-compile-gate.yml
+
+concurrency:
+  group: generator-compile-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile-generated-projects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate and build projects
+        env:
+          WORK_DIR: ${{ runner.temp }}/generated
+        run: |
+          mkdir -p "$WORK_DIR"
+          .github/scripts/generator-compile-gate.sh

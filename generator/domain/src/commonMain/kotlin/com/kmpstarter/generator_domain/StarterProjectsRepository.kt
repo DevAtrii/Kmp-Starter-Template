@@ -22,12 +22,41 @@ data class UpgradeResult(
     val toVersion: String,
     val upgraded: List<String>,
     val skippedBecauseDirty: List<String>,
+    /** Things the user should know about, e.g. that local edits could not be told apart from version changes. */
+    val warnings: List<String> = emptyList(),
 )
 
 data class AdoptResult(
     val targetModule: String,
     val packageName: String,
     val included: List<String>,
+    val warnings: List<String> = emptyList(),
+)
+
+/**
+ * Code from the template that wires a module into the app (Koin modules, init calls), for the user to
+ * paste: `include` can't edit the app's own code.
+ */
+data class WiringHint(
+    /** The template file the code comes from, relative to the project root. */
+    val file: String,
+    /** The module's lines in that file, or a note that the whole file belongs to the module. */
+    val code: String,
+    val wholeFile: Boolean = false,
+)
+
+data class IncludeResult(
+    val targetModule: String,
+    /** Gradle paths of the modules added, dependencies included; empty when all were already there. */
+    val added: List<String>,
+    val wiring: List<WiringHint> = emptyList(),
+    val warnings: List<String> = emptyList(),
+)
+
+data class ExcludeResult(
+    val targetModule: String,
+    /** Files outside the module whose `starter:module` blocks for it were removed. */
+    val cleanedFiles: List<String> = emptyList(),
 )
 
 
@@ -45,11 +74,17 @@ interface StarterProjectsRepository {
             "docs",
             "generator",
             "site",
-            ".git"
+            ".git",
+            // JS lockfiles of the generator's own web targets; apps made from the template have none.
+            "kotlin-js-store",
         )
         val TOOLING_SOURCE_CODE_FILES = listOf(
             "zensical.toml",
             "mkdocs.yml",
+            // Instructions for working on the template itself, not on apps made from it.
+            "AGENTS.md",
+            "CLAUDE.md",
+            "temp.txt",
         )
         val TOOLING_SETTINGS_GRADLE_MODULES = listOf(
             ":generator:data",
@@ -101,17 +136,23 @@ interface StarterProjectsRepository {
         workingDir: String,
         module: StarterModules,
         mode: ProjectMode,
-        packageName: String? = DEFAULT_PACKAGE_NAME,
-        targetModule: String = DEFAULT_TARGET_MODULE,
+        /** The app package; null reads it from starter.json. */
+        packageName: String? = null,
+        /** The module to add the dependency to; null reads starter.json, then looks for composeApp or shared. */
+        targetModule: String? = null,
         sourceZipPath: String? = null,
-    ): Result<Unit>
+    ): Result<IncludeResult>
 
+    /**
+     * Removes [module] from the project. Fails, changing nothing, when the module is required or another
+     * installed module still needs it.
+     */
     suspend fun excludeModule(
         workingDir: String,
         module: StarterModules,
         mode: ProjectMode,
-        targetModule: String = DEFAULT_TARGET_MODULE,
-    ): Result<Unit>
+        targetModule: String? = null,
+    ): Result<ExcludeResult>
 
     suspend fun upgrade(
         workingDir: String,
@@ -134,4 +175,13 @@ interface StarterProjectsRepository {
         sourceZipPath: String? = null,
         starterVersion: String? = null,
     ): Result<AdoptResult>
+
+    /**
+     * Starter modules already in the project at [workingDir]: modules included in
+     * `settings.gradle.kts`, plus starter libraries referenced from any included module's build file.
+     */
+    suspend fun installedModules(workingDir: String): Result<List<StarterModules>>
+
+    /** The app package of the project at [workingDir] (Android namespace or applicationId), or null. */
+    suspend fun detectPackageName(workingDir: String): String?
 }

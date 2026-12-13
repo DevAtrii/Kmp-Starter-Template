@@ -36,7 +36,10 @@ plugins {
 android {
     namespace = "com.kmpstarter.androidapp"
     compileSdk {
-        version = release(libs.versions.android.compileSdk.get().toInt())
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            // Compose 1.13 / Coil 3.7 AARs require compileSdk 37.1+
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {

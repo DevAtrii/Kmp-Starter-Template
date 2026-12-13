@@ -31,7 +31,8 @@ class StarterModulesContractTest {
         assertTrue(":features:navigation" in required)
         assertTrue(":features:locale" in required)
         assertTrue(":features:database" !in required)
-        assertEquals(12, StarterModules.required().size)
+        assertTrue(":features:analytics:domain" in required)
+        assertEquals(13, StarterModules.required().size)
     }
 
     @Test

@@ -41,3 +41,7 @@ architecture:
 - all logic should be written inside data & domain layer 
 - cli & web only should be consumer for different interface so that we don't have duplicate logic
 - di will be handled through koin
+
+
+adding a new module:
+- follow ADDING_A_MODULE.md so the cli & web generator both support it

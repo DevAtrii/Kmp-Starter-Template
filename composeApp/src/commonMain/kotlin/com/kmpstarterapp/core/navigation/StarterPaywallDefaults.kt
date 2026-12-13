@@ -13,6 +13,7 @@
  *
  */
 
+// starter:module feature-purchases-presentation file
 package com.kmpstarterapp.core.navigation
 
 import androidx.compose.material.icons.Icons

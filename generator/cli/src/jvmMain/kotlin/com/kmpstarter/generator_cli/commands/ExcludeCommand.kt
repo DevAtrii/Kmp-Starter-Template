@@ -22,7 +22,7 @@ import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.choice
 import com.kmpstarter.generator_cli.commands.viewmodels.ExcludeViewModel
-import com.kmpstarter.generator_cli.presentation.CliModuleCatalog
+import com.kmpstarter.generator_domain.ModuleCatalog
 import com.kmpstarter.generator_cli.prompts.InteractivePrompts
 import com.kmpstarter.generator_domain.ProjectMode
 import com.kmpstarter.generator_domain.StarterModules
@@ -33,7 +33,7 @@ class ExcludeCommand : CliktCommand(name = "exclude") {
 
     override fun help(context: Context) = "Exclude a starter module from an existing project"
 
-    private val moduleChoices = CliModuleCatalog.options.associate { it.id to it.module }
+    private val moduleChoices = ModuleCatalog.options.associate { it.id to it.module }
 
     private val dir: String by option("--dir", help = "Target project directory")
         .default(".")
@@ -46,8 +46,10 @@ class ExcludeCommand : CliktCommand(name = "exclude") {
     private val mode: ProjectMode? by option("--mode", help = "Project mode: lib or module")
         .choice("lib" to ProjectMode.LIB, "module" to ProjectMode.MODULE)
 
-    private val target: String by option("--target", help = "Gradle module to remove the dependency from")
-        .default("composeApp")
+    private val target: String? by option(
+        "--target",
+        help = "Gradle module to remove the dependency from (default: from starter.json, else composeApp or shared)",
+    )
 
     override fun run() {
         runBlocking {
@@ -56,7 +58,12 @@ class ExcludeCommand : CliktCommand(name = "exclude") {
             val module = moduleOption ?: run {
                 echo("Exclude a starter module from an existing project")
                 echo("")
-                InteractivePrompts.promptSingleModule(CliModuleCatalog.options)
+                val installed = viewModel.installedModules(dir).toSet()
+                val removable = ModuleCatalog.options.filter { !it.required && it.module in installed }
+                if (removable.isEmpty()) {
+                    throw CliktError("No optional starter modules found in this project to exclude.")
+                }
+                InteractivePrompts.promptSingleModule(removable, title = "Select a module to exclude")
             }
 
             val resolvedMode = mode ?: viewModel.readStarterJson(dir)?.mode ?: run {
@@ -71,9 +78,13 @@ class ExcludeCommand : CliktCommand(name = "exclude") {
                 module = module,
                 mode = resolvedMode,
                 targetModule = target,
-            ).onSuccess {
-                val moduleId = CliModuleCatalog.findById(module.mavenArtifactId())?.id ?: module.mavenArtifactId()
-                echo("Excluded module '$moduleId' from '$dir' (mode=$resolvedMode, target=$target)")
+            ).onSuccess { result ->
+                val moduleId = module.mavenArtifactId()
+                echo("Excluded '$moduleId' from '$dir' (mode=$resolvedMode, target=${result.targetModule})")
+                if (result.cleanedFiles.isNotEmpty()) {
+                    echo("  removed its code from: ${result.cleanedFiles.joinToString()}")
+                }
+                echo("  Check your own code for other uses of it before building.")
             }.onFailure { error ->
                 throw CliktError(error.message ?: "Failed to exclude module.")
             }

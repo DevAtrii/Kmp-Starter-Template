@@ -28,7 +28,9 @@ kotlin {
     android {
         namespace = "com.kmpstarter.feature_notifications_push"
         compileSdk {
-            version = release(version = libs.versions.android.compileSdk.get().toInt())
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
         }
         minSdk {
             version = release(libs.versions.android.minSdk.get().toInt())

@@ -87,6 +87,22 @@ class IncludeModuleTest {
     }
 
     @Test
+    fun includeLeavesNoExtractedSourceInProject() = runBlocking {
+        ProjectMode.entries.forEach { mode ->
+            val env = existingProject(mode = mode)
+            env.repo.includeModule(
+                workingDir = env.projectDir.toString(),
+                module = StarterModules.Starter.Ui.Layouts,
+                mode = mode,
+                packageName = "com.example.notes",
+                targetModule = "composeApp",
+            ).getOrThrow()
+
+            assertTrue(Files.notExists(env.projectDir.resolve(".starter/source_code")), "$mode")
+        }
+    }
+
+    @Test
     fun moduleModeCopiesLayoutsAndItsDependencies() = runBlocking {
         val env = existingProject(mode = ProjectMode.MODULE)
         env.repo.includeModule(
@@ -113,25 +129,80 @@ class IncludeModuleTest {
     }
 
     @Test
-    fun excludeLibRemovesLayoutsDep() = runBlocking {
+    fun excludeLibRemovesPublishedModuleDep() = runBlocking {
         val env = existingProject(mode = ProjectMode.LIB)
+        val module = StarterModules.Features.Analytics.Data
         env.repo.includeModule(
             workingDir = env.projectDir.toString(),
-            module = StarterModules.Starter.Ui.Layouts,
+            module = module,
             mode = ProjectMode.LIB,
             targetModule = "composeApp",
         ).getOrThrow()
+        assertContains(
+            env.projectDir.resolve("composeApp/build.gradle.kts").readText(),
+            "implementation(${module.moduleGradleDep(ProjectMode.LIB)})",
+        )
 
         env.repo.excludeModule(
             workingDir = env.projectDir.toString(),
-            module = StarterModules.Starter.Ui.Layouts,
+            module = module,
             mode = ProjectMode.LIB,
             targetModule = "composeApp",
         ).getOrThrow()
 
         val composeApp = env.projectDir.resolve("composeApp/build.gradle.kts").readText()
-        assertFalse("libs.starter.ui.layouts" in composeApp)
-        assertContains(composeApp, "implementation(libs.starter.ui.components)")
+        assertFalse(module.moduleGradleDep(ProjectMode.LIB) + ")" in composeApp)
+        assertContains(
+            composeApp,
+            "implementation(${StarterModules.Features.Analytics.Domain.moduleGradleDep(ProjectMode.LIB)})",
+        )
+    }
+
+    @Test
+    fun excludeLocalModuleInLibModeDeletesItsSources() = runBlocking {
+        val env = existingProject(mode = ProjectMode.LIB)
+        env.repo.includeModule(
+            workingDir = env.projectDir.toString(),
+            module = StarterModules.Features.Database,
+            mode = ProjectMode.LIB,
+        ).getOrThrow()
+
+        env.repo.excludeModule(
+            workingDir = env.projectDir.toString(),
+            module = StarterModules.Features.Database,
+            mode = ProjectMode.LIB,
+        ).getOrThrow()
+
+        assertFalse(Files.exists(env.projectDir.resolve("features/database")))
+        assertFalse("""include(":features:database")""" in env.projectDir.resolve("settings.gradle.kts").readText())
+        assertFalse("projects.features.database" in env.projectDir.resolve("composeApp/build.gradle.kts").readText())
+    }
+
+    @Test
+    fun excludeRefusesRequiredModules() = runBlocking {
+        val env = existingProject(mode = ProjectMode.LIB)
+        val error = assertFailsWith<IllegalStateException> {
+            env.repo.excludeModule(
+                workingDir = env.projectDir.toString(),
+                module = StarterModules.Starter.Ui.Layouts,
+                mode = ProjectMode.LIB,
+            ).getOrThrow()
+        }
+        assertContains(error.message ?: "", "required")
+    }
+
+    @Test
+    fun includeRejectsMissingTargetModule() = runBlocking {
+        val env = existingProject(mode = ProjectMode.MODULE)
+        val error = assertFailsWith<IllegalStateException> {
+            env.repo.includeModule(
+                workingDir = env.projectDir.toString(),
+                module = StarterModules.Features.Database,
+                mode = ProjectMode.MODULE,
+                targetModule = "shared",
+            ).getOrThrow()
+        }
+        assertContains(error.message ?: "", "shared/build.gradle.kts")
     }
 
     @Test
@@ -139,24 +210,23 @@ class IncludeModuleTest {
         val env = existingProject(mode = ProjectMode.MODULE)
         env.repo.includeModule(
             workingDir = env.projectDir.toString(),
-            module = StarterModules.Starter.Ui.Layouts,
+            module = StarterModules.Features.Database,
             mode = ProjectMode.MODULE,
             targetModule = "composeApp",
         ).getOrThrow()
 
         env.repo.excludeModule(
             workingDir = env.projectDir.toString(),
-            module = StarterModules.Starter.Ui.Layouts,
+            module = StarterModules.Features.Database,
             mode = ProjectMode.MODULE,
             targetModule = "composeApp",
         ).getOrThrow()
 
         val settings = env.projectDir.resolve("settings.gradle.kts").readText()
-        assertFalse("""include(":starter:ui:layouts")""" in settings)
-        assertTrue("""include(":starter:ui:components")""" in settings)
-        assertFalse(Files.exists(env.projectDir.resolve("starter/ui/layouts/build.gradle.kts")))
+        assertFalse("""include(":features:database")""" in settings)
+        assertFalse(Files.exists(env.projectDir.resolve("features/database/build.gradle.kts")))
         val composeApp = env.projectDir.resolve("composeApp/build.gradle.kts").readText()
-        assertFalse("projects.starter.ui.layouts" in composeApp)
+        assertFalse("projects.features.database" in composeApp)
     }
 
     private suspend fun existingProject(
