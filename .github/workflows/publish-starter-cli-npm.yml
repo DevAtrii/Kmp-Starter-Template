@@ -9,7 +9,11 @@
 #   Organization or user: DevAtrii
 #   Repository: Kmp-Starter-Template
 #   Workflow filename: publish-starter-cli-npm.yml
-# It needs npm 11.5.1 or newer (installed below) and the id-token permission.
+# It needs the id-token permission and npm 11.15.0 or newer (installed below).
+#
+# The workflow stages the version (npm stage publish), the permission npm grants trusted publishers
+# by default. It goes live only after a maintainer approves it with 2FA: on npmjs.com under the
+# package's "Staged Packages" tab, or with `npm stage approve <stage-id>`.
 #
 # Fallback: the NPM_TOKEN repository secret, used only when trusted publishing is not set up.
 # npm write tokens expire after at most 90 days; an expired token fails with
@@ -75,7 +79,7 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Update npm (trusted publishing needs 11.5.1+)
+      - name: Update npm (staged publishing needs 11.15.0+)
         run: |
           npm install -g npm@latest
           npm --version
@@ -83,8 +87,9 @@ jobs:
       - name: Build npm package
         run: ./gradlew :generator:cli:assembleStarterCliNpm --no-configuration-cache --stacktrace
 
-      - name: Publish to npm
+      - name: Stage on npm (approve it on npmjs.com to publish)
         working-directory: generator/cli/npm-package
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --ignore-scripts
+          npm_config_ignore_scripts: 'true'
+        run: npm stage publish --access public
